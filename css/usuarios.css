@@ -1,5 +1,29 @@
 
-/* CONFIGURAÇÕES GERAIS */
+/* ==========================================
+   ELET RONIZA - GERENCIAMENTO DE USUÁRIOS
+   IDENTIDADE VISUAL
+   ========================================== */
+
+:root {
+    --roxo-escuro: #32104f;
+    --roxo: #49166b;
+    --roxo-medio: #68219b;
+    --roxo-claro: #8738b5;
+    --lilas: #eadbfa;
+    --lilas-fundo: #f5edfc;
+    --amarelo: #ffdf38;
+    --branco: #ffffff;
+    --texto: #29133e;
+    --texto-secundario: #785294;
+    --borda: #dfc9ef;
+    --sombra: 0 3px 12px rgba(53, 16, 82, 0.08);
+}
+
+
+/* ==========================================
+   CONFIGURAÇÕES GERAIS
+   ========================================== */
+
 * {
     margin: 0;
     padding: 0;
@@ -8,11 +32,16 @@
 }
 
 body {
-    background: #f5edfc;
-    color: #29133e;
+    background: var(--lilas-fundo);
+    color: var(--texto);
+    min-height: 100vh;
 }
 
-/* MENU LATERAL */
+
+/* ==========================================
+   MENU LATERAL
+   ========================================== */
+
 aside {
     width: 195px;
     height: 100vh;
@@ -20,14 +49,20 @@ aside {
     top: 0;
     left: 0;
     padding: 22px 10px;
-    background: linear-gradient(180deg, #49166b, #32104f);
-    color: white;
+    background: linear-gradient(
+        180deg,
+        var(--roxo),
+        var(--roxo-escuro)
+    );
+    color: var(--branco);
+    overflow-y: auto;
+    z-index: 10;
 }
 
 aside h1 {
     text-align: center;
     font-size: 23px;
-    color: #ffdf38;
+    color: var(--amarelo);
     margin-bottom: 8px;
 }
 
@@ -58,26 +93,41 @@ aside nav a {
 }
 
 aside nav a:hover {
-    background: #8738b5;
+    background: var(--roxo-claro);
     padding-left: 17px;
 }
 
-/* CONTEÚDO PRINCIPAL */
+
+/* ==========================================
+   CONTEÚDO PRINCIPAL
+   ========================================== */
+
 main {
     margin-left: 195px;
     padding: 15px 17px;
     display: flex;
     flex-direction: column;
     gap: 13px;
+    min-width: 0;
 }
 
-/* CABEÇALHO */
+
+/* ==========================================
+   CABEÇALHO
+   ========================================== */
+
 main header {
-    background: linear-gradient(100deg, #491467, #70269d);
-    color: white;
+    background: linear-gradient(
+        100deg,
+        var(--roxo),
+        #70269d
+    );
+
+    color: var(--branco);
     padding: 14px 25px;
     border-radius: 9px;
     min-height: 48px;
+
     display: flex;
     justify-content: flex-end;
     align-items: center;
@@ -90,15 +140,29 @@ main header p {
 }
 
 main header a {
-    color: white;
+    color: var(--branco);
     text-decoration: none;
     font-size: 13px;
+    transition: 0.3s;
 }
 
-/* TÍTULO */
+main header a:hover {
+    color: var(--amarelo);
+}
+
+
+/* ==========================================
+   TÍTULO DA PÁGINA
+   ========================================== */
+
 main > section:first-of-type {
-    background: linear-gradient(100deg, white, #eadbfa);
-    border: 1px solid #dfc8f0;
+    background: linear-gradient(
+        100deg,
+        var(--branco),
+        var(--lilas)
+    );
+
+    border: 1px solid var(--borda);
     border-radius: 13px;
     padding: 18px 23px;
 }
@@ -111,131 +175,205 @@ main > section:first-of-type h1 {
 
 main > section:first-of-type p {
     font-size: 14px;
-    color: #785294;
+    color: var(--texto-secundario);
 }
 
-/* INDICADORES */
+
+/* ==========================================
+   INDICADORES / CARTÕES DE ESTATÍSTICAS
+   ========================================== */
+
 main > section:nth-of-type(2) {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 10px;
 }
 
 main > section:nth-of-type(2) article {
-    background: white;
-    border: 1px solid #dfc9ef;
+    background: var(--branco);
+    border: 1px solid var(--borda);
     border-radius: 11px;
-    padding: 13px;
+    padding: 16px;
+    min-height: 90px;
+
     display: flex;
     flex-direction: column;
     justify-content: center;
-    box-shadow: 0 3px 10px #3510520c;
+
+    box-shadow: var(--sombra);
+    transition: 0.3s;
 }
 
-main > section:nth-of-type(2) h2 {
-    font-size: 13px;
+main > section:nth-of-type(2) article:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(53, 16, 82, 0.13);
+}
+
+/* CORREÇÃO DOS TÍTULOS DOS INDICADORES */
+
+main > section:nth-of-type(2) article h2 {
+    background: none;
     color: #562080;
-    margin-bottom: 5px;
-}
 
-main > section:nth-of-type(2) p {
-    font-size: 24px;
+    font-size: 14px;
     font-weight: bold;
-    color: #32104f;
+
+    padding: 0;
+    margin: 0 0 8px 0;
+
+    border-radius: 0;
 }
 
-/* CARTÃO DE CADASTRO */
-main > section:nth-of-type(3) {
-    background: white;
-    border: 1px solid #dfc9ef;
+main > section:nth-of-type(2) article p {
+    font-size: 25px;
+    font-weight: bold;
+    color: var(--roxo-escuro);
+}
+
+
+/* ==========================================
+   CARTÕES DE CADASTRO E LISTAGEM
+   ========================================== */
+
+main > section:nth-of-type(3),
+main > section:nth-of-type(4) {
+    background: var(--branco);
+    border: 1px solid var(--borda);
     border-radius: 12px;
-    padding: 10px;
-    box-shadow: 0 3px 10px #3510520c;
+    padding: 12px;
+    box-shadow: var(--sombra);
 }
 
-/* TÍTULOS DOS CARTÕES */
-main section h2 {
-    background: linear-gradient(100deg, #69219a, #4b146f);
-    color: white;
+
+/* ==========================================
+   TÍTULOS DOS CARTÕES
+   ========================================== */
+
+main > section:nth-of-type(3) > h2,
+main > section:nth-of-type(4) > h2 {
+    background: linear-gradient(
+        100deg,
+        #69219a,
+        #4b146f
+    );
+
+    color: var(--branco);
     font-size: 15px;
+    font-weight: bold;
+
     padding: 11px 15px;
     border-radius: 8px;
     margin-bottom: 12px;
 }
 
-/* FORMULÁRIO */
-form {
+
+/* ==========================================
+   FORMULÁRIO
+   ========================================== */
+
+#formUsuario {
     display: grid;
-    grid-template-columns: 1.2fr 1fr 1fr 1fr 0.6fr auto;
+    grid-template-columns:
+        1.2fr
+        1fr
+        1fr
+        1fr
+        0.6fr
+        auto;
+
     gap: 12px;
     align-items: end;
 }
 
-form div {
+#formUsuario div {
     display: flex;
     flex-direction: column;
     gap: 7px;
     min-width: 0;
 }
 
-/* LABELS */
-label {
+
+/* ==========================================
+   LABELS
+   ========================================== */
+
+#formUsuario label {
     font-size: 12px;
     font-weight: bold;
     color: #39234c;
 }
 
-/* CAMPOS */
+
+/* ==========================================
+   CAMPOS DE ENTRADA
+   ========================================== */
+
 input,
 select {
     width: 100%;
+    min-width: 0;
+
     padding: 10px;
+
     border: 1px solid #d9c8e8;
     border-radius: 7px;
+
     outline: none;
-    background: white;
+    background: var(--branco);
     color: #38224b;
+
     font-size: 12px;
+    transition: 0.2s;
 }
 
 input:focus,
 select:focus {
     border-color: #7625ad;
-    box-shadow: 0 0 0 2px #7625ad18;
+    box-shadow: 0 0 0 3px rgba(118, 37, 173, 0.12);
 }
 
-/* BOTÃO CADASTRAR */
-form button {
-    background: #68219b;
-    color: #ffdf38;
+
+/* ==========================================
+   BOTÃO CADASTRAR
+   ========================================== */
+
+#formUsuario button {
+    background: var(--roxo-medio);
+    color: var(--amarelo);
+
     border: none;
     border-radius: 8px;
+
     padding: 12px 18px;
+
     font-size: 13px;
     font-weight: bold;
+
     cursor: pointer;
     transition: 0.3s;
 }
 
-form button:hover {
-    background: #491467;
+#formUsuario button:hover {
+    background: var(--roxo);
+    transform: translateY(-2px);
 }
 
-/* LISTA DE USUÁRIOS */
-main > section:nth-of-type(4) {
-    background: white;
-    border: 1px solid #dfc9ef;
-    border-radius: 12px;
-    padding: 10px;
-    box-shadow: 0 3px 10px #3510520c;
+#formUsuario button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
 }
 
-/* BARRA DE PESQUISA */
+
+/* ==========================================
+   BARRA DE PESQUISA
+   ========================================== */
+
 main > section:nth-of-type(4) > div:first-of-type {
     display: flex;
     justify-content: flex-end;
     gap: 10px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
 }
 
 main > section:nth-of-type(4) input[type="search"] {
@@ -243,16 +381,32 @@ main > section:nth-of-type(4) input[type="search"] {
 }
 
 main > section:nth-of-type(4) > div:first-of-type button {
-    background: #68219b;
-    color: white;
-    border: none;
+    background: #f1e5fa;
+    color: var(--roxo);
+
+    border: 1px solid var(--borda);
     padding: 10px 20px;
+
     border-radius: 7px;
     font-weight: bold;
     cursor: pointer;
+    transition: 0.3s;
 }
 
-/* TABELA */
+main > section:nth-of-type(4) > div:first-of-type button:hover {
+    background: var(--roxo-medio);
+    color: var(--branco);
+}
+
+
+/* ==========================================
+   TABELA DE USUÁRIOS
+   ========================================== */
+
+main > section:nth-of-type(4) {
+    overflow-x: auto;
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
@@ -260,15 +414,18 @@ table {
     text-align: center;
 }
 
-th {
+thead th {
     background: #572080;
-    color: white;
+    color: var(--branco);
+
     padding: 11px 7px;
     border: 1px solid #d8c6e9;
+
+    font-weight: bold;
 }
 
-td {
-    padding: 8px 6px;
+tbody td {
+    padding: 10px 7px;
     border: 1px solid #e5dced;
     color: #30203e;
 }
@@ -281,25 +438,115 @@ tbody tr:hover {
     background: #f0e5fa;
 }
 
-/* BOTÕES DA TABELA */
-td button {
+
+/* ==========================================
+   BOTÕES DAS AÇÕES DA TABELA
+   ========================================== */
+
+td button.btn-acao {
     border: none;
     border-radius: 6px;
-    padding: 6px 10px;
-    margin: 2px;
-    background: #68219b;
-    color: white;
+
+    padding: 7px 10px;
+    margin: 3px 2px;
+
     font-size: 11px;
     font-weight: bold;
+
     cursor: pointer;
     transition: 0.3s;
+    white-space: nowrap;
 }
 
-td button:hover {
-    background: #491467;
+/* BOTÃO EDITAR */
+
+td button.btn-editar {
+    background: #7542A6;
+    color: #ffffff;
 }
 
-/* PAGINAÇÃO */
+td button.btn-editar:hover {
+    background: #5d3288;
+    transform: translateY(-2px);
+}
+
+
+/* BOTÃO BLOQUEAR */
+
+td button.btn-bloquear {
+    background: #D69E20;
+    color: #29133e;
+}
+
+td button.btn-bloquear:hover {
+    background: #b98412;
+    transform: translateY(-2px);
+}
+
+
+/* BOTÃO ATIVAR */
+
+td button.btn-ativar {
+    background: #269B62;
+    color: #ffffff;
+}
+
+td button.btn-ativar:hover {
+    background: #187747;
+    transform: translateY(-2px);
+}
+
+
+/* BOTÃO EXCLUIR */
+
+td button.btn-excluir {
+    background: #D94343;
+    color: #ffffff;
+}
+
+td button.btn-excluir:hover {
+    background: #ad2929;
+    transform: translateY(-2px);
+}
+
+
+/* ESPAÇAMENTO DA COLUNA DE AÇÕES */
+
+td.acoes-usuario {
+    white-space: nowrap;
+    min-width: 230px;
+}
+
+
+/* CORES DOS STATUS */
+
+.status-ativo {
+    color: #269B62;
+    font-weight: bold;
+}
+
+.status-bloqueado {
+    color: #D94343;
+    font-weight: bold;
+}
+
+
+/* ==========================================
+   MENSAGENS DO SISTEMA
+   ========================================== */
+
+#mensagemCadastro,
+#mensagemLista {
+    font-size: 13px;
+    margin-top: 9px;
+    color: var(--roxo);
+}
+
+
+/* ==========================================
+   PAGINAÇÃO
+   ========================================== */
+
 main > section:nth-of-type(4) > div:last-of-type {
     display: flex;
     align-items: center;
@@ -311,54 +558,70 @@ main > section:nth-of-type(4) > div:last-of-type {
 
 main > section:nth-of-type(4) > div:last-of-type p {
     margin-right: auto;
-    color: #49166b;
+    color: var(--roxo);
     font-size: 12px;
     font-weight: bold;
 }
 
 main > section:nth-of-type(4) > div:last-of-type button {
     padding: 8px 12px;
-    border: 1px solid #dfc9ef;
+
+    border: 1px solid var(--borda);
     border-radius: 7px;
+
     background: #f1e5fa;
     color: #562080;
+
     font-weight: bold;
     cursor: pointer;
 }
 
 main > section:nth-of-type(4) > div:last-of-type button:hover {
-    background: #68219b;
-    color: white;
+    background: var(--roxo-medio);
+    color: var(--branco);
 }
 
-/* RESPONSIVIDADE */
+
+/* ==========================================
+   RESPONSIVIDADE - TABLETS
+   ========================================== */
+
 @media (max-width: 1100px) {
+
     main > section:nth-of-type(2) {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    form {
-        grid-template-columns: repeat(3, 1fr);
+    #formUsuario {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    form button {
+    #formUsuario button {
         grid-column: 1 / 4;
-    }
-
-    main > section:nth-of-type(4) {
-        overflow-x: auto;
     }
 
     table {
         min-width: 750px;
     }
+
 }
 
+
+/* ==========================================
+   RESPONSIVIDADE - CELULARES
+   ========================================== */
+
 @media (max-width: 650px) {
+
     aside {
         position: relative;
         width: 100%;
         height: auto;
+        padding: 18px 10px;
+    }
+
+    aside > p {
+        margin-bottom: 18px;
     }
 
     aside nav ul {
@@ -377,15 +640,28 @@ main > section:nth-of-type(4) > div:last-of-type button:hover {
         padding: 12px;
     }
 
-    main > section:nth-of-type(2) {
-        grid-template-columns: 1fr 1fr;
+    main header {
+        padding: 12px 15px;
+        gap: 15px;
     }
 
-    form {
+    main > section:first-of-type {
+        padding: 16px;
+    }
+
+    main > section:first-of-type h1 {
+        font-size: 22px;
+    }
+
+    main > section:nth-of-type(2) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #formUsuario {
         grid-template-columns: 1fr;
     }
 
-    form button {
+    #formUsuario button {
         grid-column: 1;
     }
 
@@ -396,4 +672,723 @@ main > section:nth-of-type(4) > div:last-of-type button:hover {
     main > section:nth-of-type(4) input[type="search"] {
         max-width: 100%;
     }
+
+    table {
+        min-width: 750px;
+    }
+
+}
+
+
+/* ==========================================
+   CELULARES PEQUENOS
+   ========================================== */
+
+@media (max-width: 380px) {
+
+    main > section:nth-of-type(2) {
+        grid-template-columns: 1fr;
+    }
+
+    main > section:first-of-type h1 {
+        font-size: 19px;
+    }
+
+}
+
+/* ==========================================
+   ELET RONIZA - GERENCIAMENTO DE USUÁRIOS
+   IDENTIDADE VISUAL
+   ========================================== */
+
+:root {
+    --roxo-escuro: #32104f;
+    --roxo: #49166b;
+    --roxo-medio: #68219b;
+    --roxo-claro: #8738b5;
+    --lilas: #eadbfa;
+    --lilas-fundo: #f5edfc;
+    --amarelo: #ffdf38;
+    --branco: #ffffff;
+    --texto: #29133e;
+    --texto-secundario: #785294;
+    --borda: #dfc9ef;
+    --sombra: 0 3px 12px rgba(53, 16, 82, 0.08);
+}
+
+
+/* ==========================================
+   CONFIGURAÇÕES GERAIS
+   ========================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    background: var(--lilas-fundo);
+    color: var(--texto);
+    min-height: 100vh;
+}
+
+
+/* ==========================================
+   MENU LATERAL
+   ========================================== */
+
+aside {
+    width: 195px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    padding: 22px 10px;
+    background: linear-gradient(
+        180deg,
+        var(--roxo),
+        var(--roxo-escuro)
+    );
+    color: var(--branco);
+    overflow-y: auto;
+    z-index: 10;
+}
+
+aside h1 {
+    text-align: center;
+    font-size: 23px;
+    color: var(--amarelo);
+    margin-bottom: 8px;
+}
+
+aside > p {
+    text-align: center;
+    font-size: 10px;
+    line-height: 1.5;
+    color: #e6d5f2;
+    margin-bottom: 35px;
+}
+
+aside nav ul {
+    list-style: none;
+}
+
+aside nav li {
+    margin-bottom: 7px;
+}
+
+aside nav a {
+    display: block;
+    padding: 13px 10px;
+    border-radius: 9px;
+    color: #f4eafa;
+    text-decoration: none;
+    font-size: 13px;
+    transition: 0.3s;
+}
+
+aside nav a:hover {
+    background: var(--roxo-claro);
+    padding-left: 17px;
+}
+
+
+/* ==========================================
+   CONTEÚDO PRINCIPAL
+   ========================================== */
+
+main {
+    margin-left: 195px;
+    padding: 15px 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    min-width: 0;
+}
+
+
+/* ==========================================
+   CABEÇALHO
+   ========================================== */
+
+main header {
+    background: linear-gradient(
+        100deg,
+        var(--roxo),
+        #70269d
+    );
+
+    color: var(--branco);
+    padding: 14px 25px;
+    border-radius: 9px;
+    min-height: 48px;
+
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 25px;
+}
+
+main header p {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+main header a {
+    color: var(--branco);
+    text-decoration: none;
+    font-size: 13px;
+    transition: 0.3s;
+}
+
+main header a:hover {
+    color: var(--amarelo);
+}
+
+
+/* ==========================================
+   TÍTULO DA PÁGINA
+   ========================================== */
+
+main > section:first-of-type {
+    background: linear-gradient(
+        100deg,
+        var(--branco),
+        var(--lilas)
+    );
+
+    border: 1px solid var(--borda);
+    border-radius: 13px;
+    padding: 18px 23px;
+}
+
+main > section:first-of-type h1 {
+    font-size: 27px;
+    color: #35104f;
+    margin-bottom: 7px;
+}
+
+main > section:first-of-type p {
+    font-size: 14px;
+    color: var(--texto-secundario);
+}
+
+
+/* ==========================================
+   INDICADORES / CARTÕES DE ESTATÍSTICAS
+   ========================================== */
+
+main > section:nth-of-type(2) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+main > section:nth-of-type(2) article {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: 11px;
+    padding: 16px;
+    min-height: 90px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    box-shadow: var(--sombra);
+    transition: 0.3s;
+}
+
+main > section:nth-of-type(2) article:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(53, 16, 82, 0.13);
+}
+
+/* CORREÇÃO DOS TÍTULOS DOS INDICADORES */
+
+main > section:nth-of-type(2) article h2 {
+    background: none;
+    color: #562080;
+
+    font-size: 14px;
+    font-weight: bold;
+
+    padding: 0;
+    margin: 0 0 8px 0;
+
+    border-radius: 0;
+}
+
+main > section:nth-of-type(2) article p {
+    font-size: 25px;
+    font-weight: bold;
+    color: var(--roxo-escuro);
+}
+
+
+/* ==========================================
+   CARTÕES DE CADASTRO E LISTAGEM
+   ========================================== */
+
+main > section:nth-of-type(3),
+main > section:nth-of-type(4) {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: var(--sombra);
+}
+
+
+/* ==========================================
+   TÍTULOS DOS CARTÕES
+   ========================================== */
+
+main > section:nth-of-type(3) > h2,
+main > section:nth-of-type(4) > h2 {
+    background: linear-gradient(
+        100deg,
+        #69219a,
+        #4b146f
+    );
+
+    color: var(--branco);
+    font-size: 15px;
+    font-weight: bold;
+
+    padding: 11px 15px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+
+
+/* ==========================================
+   FORMULÁRIO
+   ========================================== */
+
+#formUsuario {
+    display: grid;
+    grid-template-columns:
+        1.2fr
+        1fr
+        1fr
+        1fr
+        0.6fr
+        auto;
+
+    gap: 12px;
+    align-items: end;
+}
+
+#formUsuario div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+
+/* ==========================================
+   LABELS
+   ========================================== */
+
+#formUsuario label {
+    font-size: 12px;
+    font-weight: bold;
+    color: #39234c;
+}
+
+
+/* ==========================================
+   CAMPOS DE ENTRADA
+   ========================================== */
+
+input,
+select {
+    width: 100%;
+    min-width: 0;
+
+    padding: 10px;
+
+    border: 1px solid #d9c8e8;
+    border-radius: 7px;
+
+    outline: none;
+    background: var(--branco);
+    color: #38224b;
+
+    font-size: 12px;
+    transition: 0.2s;
+}
+
+input:focus,
+select:focus {
+    border-color: #7625ad;
+    box-shadow: 0 0 0 3px rgba(118, 37, 173, 0.12);
+}
+
+
+/* ==========================================
+   BOTÃO CADASTRAR
+   ========================================== */
+
+#formUsuario button {
+    background: var(--roxo-medio);
+    color: var(--amarelo);
+
+    border: none;
+    border-radius: 8px;
+
+    padding: 12px 18px;
+
+    font-size: 13px;
+    font-weight: bold;
+
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#formUsuario button:hover {
+    background: var(--roxo);
+    transform: translateY(-2px);
+}
+
+#formUsuario button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+
+/* ==========================================
+   BARRA DE PESQUISA
+   ========================================== */
+
+main > section:nth-of-type(4) > div:first-of-type {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+main > section:nth-of-type(4) input[type="search"] {
+    max-width: 350px;
+}
+
+main > section:nth-of-type(4) > div:first-of-type button {
+    background: #f1e5fa;
+    color: var(--roxo);
+
+    border: 1px solid var(--borda);
+    padding: 10px 20px;
+
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+main > section:nth-of-type(4) > div:first-of-type button:hover {
+    background: var(--roxo-medio);
+    color: var(--branco);
+}
+
+
+/* ==========================================
+   TABELA DE USUÁRIOS
+   ========================================== */
+
+main > section:nth-of-type(4) {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    text-align: center;
+}
+
+thead th {
+    background: #572080;
+    color: var(--branco);
+
+    padding: 11px 7px;
+    border: 1px solid #d8c6e9;
+
+    font-weight: bold;
+}
+
+tbody td {
+    padding: 10px 7px;
+    border: 1px solid #e5dced;
+    color: #30203e;
+}
+
+tbody tr:nth-child(even) {
+    background: #faf7fd;
+}
+
+tbody tr:hover {
+    background: #f0e5fa;
+}
+
+
+/* ==========================================
+   BOTÕES DAS AÇÕES DA TABELA
+   ========================================== */
+
+td button.btn-acao {
+    border: none;
+    border-radius: 6px;
+
+    padding: 7px 10px;
+    margin: 3px 2px;
+
+    font-size: 11px;
+    font-weight: bold;
+
+    cursor: pointer;
+    transition: 0.3s;
+    white-space: nowrap;
+}
+
+/* BOTÃO EDITAR */
+
+td button.btn-editar {
+    background: #7542A6;
+    color: #ffffff;
+}
+
+td button.btn-editar:hover {
+    background: #5d3288;
+    transform: translateY(-2px);
+}
+
+
+/* BOTÃO BLOQUEAR */
+
+td button.btn-bloquear {
+    background: #D69E20;
+    color: #29133e;
+}
+
+td button.btn-bloquear:hover {
+    background: #b98412;
+    transform: translateY(-2px);
+}
+
+
+/* BOTÃO ATIVAR */
+
+td button.btn-ativar {
+    background: #269B62;
+    color: #ffffff;
+}
+
+td button.btn-ativar:hover {
+    background: #187747;
+    transform: translateY(-2px);
+}
+
+
+/* BOTÃO EXCLUIR */
+
+td button.btn-excluir {
+    background: #D94343;
+    color: #ffffff;
+}
+
+td button.btn-excluir:hover {
+    background: #ad2929;
+    transform: translateY(-2px);
+}
+
+
+/* ESPAÇAMENTO DA COLUNA DE AÇÕES */
+
+td.acoes-usuario {
+    white-space: nowrap;
+    min-width: 230px;
+}
+
+
+/* CORES DOS STATUS */
+
+.status-ativo {
+    color: #269B62;
+    font-weight: bold;
+}
+
+.status-bloqueado {
+    color: #D94343;
+    font-weight: bold;
+}
+
+
+/* ==========================================
+   MENSAGENS DO SISTEMA
+   ========================================== */
+
+#mensagemCadastro,
+#mensagemLista {
+    font-size: 13px;
+    margin-top: 9px;
+    color: var(--roxo);
+}
+
+
+/* ==========================================
+   PAGINAÇÃO
+   ========================================== */
+
+main > section:nth-of-type(4) > div:last-of-type {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+}
+
+main > section:nth-of-type(4) > div:last-of-type p {
+    margin-right: auto;
+    color: var(--roxo);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+main > section:nth-of-type(4) > div:last-of-type button {
+    padding: 8px 12px;
+
+    border: 1px solid var(--borda);
+    border-radius: 7px;
+
+    background: #f1e5fa;
+    color: #562080;
+
+    font-weight: bold;
+    cursor: pointer;
+}
+
+main > section:nth-of-type(4) > div:last-of-type button:hover {
+    background: var(--roxo-medio);
+    color: var(--branco);
+}
+
+
+/* ==========================================
+   RESPONSIVIDADE - TABLETS
+   ========================================== */
+
+@media (max-width: 1100px) {
+
+    main > section:nth-of-type(2) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #formUsuario {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    #formUsuario button {
+        grid-column: 1 / 4;
+    }
+
+    table {
+        min-width: 750px;
+    }
+
+}
+
+
+/* ==========================================
+   RESPONSIVIDADE - CELULARES
+   ========================================== */
+
+@media (max-width: 650px) {
+
+    aside {
+        position: relative;
+        width: 100%;
+        height: auto;
+        padding: 18px 10px;
+    }
+
+    aside > p {
+        margin-bottom: 18px;
+    }
+
+    aside nav ul {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    aside nav a {
+        padding: 9px;
+        font-size: 12px;
+    }
+
+    main {
+        margin-left: 0;
+        padding: 12px;
+    }
+
+    main header {
+        padding: 12px 15px;
+        gap: 15px;
+    }
+
+    main > section:first-of-type {
+        padding: 16px;
+    }
+
+    main > section:first-of-type h1 {
+        font-size: 22px;
+    }
+
+    main > section:nth-of-type(2) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #formUsuario {
+        grid-template-columns: 1fr;
+    }
+
+    #formUsuario button {
+        grid-column: 1;
+    }
+
+    main > section:nth-of-type(4) > div:first-of-type {
+        flex-wrap: wrap;
+    }
+
+    main > section:nth-of-type(4) input[type="search"] {
+        max-width: 100%;
+    }
+
+    table {
+        min-width: 750px;
+    }
+
+}
+
+
+/* ==========================================
+   CELULARES PEQUENOS
+   ========================================== */
+
+@media (max-width: 380px) {
+
+    main > section:nth-of-type(2) {
+        grid-template-columns: 1fr;
+    }
+
+    main > section:first-of-type h1 {
+        font-size: 19px;
+    }
+
 }

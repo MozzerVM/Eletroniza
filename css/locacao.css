@@ -1,0 +1,355 @@
+
+/* ==========================================
+   ELET RONIZA - GERENCIAMENTO DE LOCAÇÕES
+   IDENTIDADE VISUAL
+   ========================================== */
+
+:root {
+    --roxo-escuro: #32104f;
+    --roxo: #49166b;
+    --roxo-medio: #68219b;
+    --roxo-claro: #8738b5;
+    --lilas: #eadbfa;
+    --lilas-fundo: #f5effb;
+    --amarelo: #f2c94c;
+    --branco: #ffffff;
+    --texto: #333333;
+    --cinza: #777777;
+    --borda: #e2d7ec;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: var(--lilas-fundo);
+    color: var(--texto);
+}
+
+/* MENU LATERAL */
+
+aside {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 250px;
+    height: 100vh;
+    background-color: var(--roxo-escuro);
+    padding: 30px 20px;
+    color: var(--branco);
+    overflow-y: auto;
+}
+
+aside h1 {
+    color: var(--amarelo);
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+aside p {
+    font-size: 12px;
+    color: var(--lilas);
+    line-height: 1.5;
+    margin-bottom: 35px;
+}
+
+aside nav ul {
+    list-style: none;
+}
+
+aside nav li {
+    margin-bottom: 10px;
+}
+
+aside nav a {
+    display: block;
+    text-decoration: none;
+    color: var(--branco);
+    padding: 13px 15px;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+aside nav a:hover,
+aside nav a[href="locacao.html"] {
+    background-color: var(--roxo-medio);
+    color: var(--amarelo);
+}
+
+/* CONTEÚDO PRINCIPAL */
+
+main {
+    margin-left: 250px;
+    padding: 30px;
+}
+
+/* CABEÇALHO */
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--branco);
+    padding: 20px 25px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+}
+
+header h2 {
+    color: var(--roxo);
+    font-size: 21px;
+}
+
+header a {
+    text-decoration: none;
+    background-color: var(--roxo);
+    color: var(--branco);
+    padding: 10px 20px;
+    border-radius: 7px;
+    transition: 0.3s;
+}
+
+header a:hover {
+    background-color: var(--roxo-claro);
+}
+
+/* TÍTULOS */
+
+main > section:first-of-type {
+    margin-bottom: 25px;
+}
+
+main > section:first-of-type h1 {
+    color: var(--roxo-escuro);
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+main > section:first-of-type p {
+    color: var(--cinza);
+}
+
+/* SEÇÕES E FORMULÁRIOS */
+
+main > section:not(:first-of-type) {
+    background-color: var(--branco);
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+}
+
+section h2 {
+    color: var(--roxo);
+    margin-bottom: 22px;
+    font-size: 21px;
+}
+
+form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+form > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+form label {
+    font-weight: bold;
+    color: var(--roxo-escuro);
+    font-size: 14px;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--borda);
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+    background-color: var(--branco);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--roxo-medio);
+    box-shadow: 0 0 0 2px rgba(104, 33, 155, 0.12);
+}
+
+textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+#estoqueDisponivel {
+    color: var(--roxo-medio);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* BOTÕES */
+
+button {
+    border: none;
+    border-radius: 7px;
+    padding: 12px 20px;
+    background-color: var(--roxo-medio);
+    color: var(--branco);
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background-color: var(--roxo-claro);
+}
+
+form button {
+    width: fit-content;
+    align-self: end;
+}
+
+form button[type="reset"] {
+    background-color: #777777;
+}
+
+/* PESQUISA */
+
+#campoBusca {
+    max-width: 350px;
+    margin-bottom: 20px;
+}
+
+#botaoFiltrar {
+    margin-left: 8px;
+}
+
+/* TABELA */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    background-color: var(--branco);
+    font-size: 13px;
+}
+
+thead {
+    background-color: var(--roxo);
+    color: var(--branco);
+}
+
+th,
+td {
+    padding: 13px 10px;
+    text-align: left;
+    border: 1px solid var(--borda);
+}
+
+tbody tr:nth-child(even) {
+    background-color: var(--lilas-fundo);
+}
+
+tbody tr:hover {
+    background-color: var(--lilas);
+}
+
+td button {
+    padding: 8px 12px;
+    font-size: 12px;
+}
+
+/* STATUS DAS LOCAÇÕES */
+
+.status-ativa {
+    color: #16803c;
+    background-color: #dcfce7;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+.status-atrasada {
+    color: #b91c1c;
+    background-color: #fee2e2;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+.status-concluida {
+    color: #555555;
+    background-color: #eeeeee;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+/* TOTAL DE REGISTROS E MENSAGENS */
+
+#totalRegistros {
+    margin-top: 18px;
+    color: var(--cinza);
+    font-size: 13px;
+}
+
+#mensagem {
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 900px) {
+
+    aside {
+        width: 210px;
+    }
+
+    main {
+        margin-left: 210px;
+        padding: 20px;
+    }
+
+    form {
+        grid-template-columns: 1fr;
+    }
+
+    main > section {
+        overflow-x: auto;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    aside {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    main {
+        margin-left: 0;
+        padding: 15px;
+    }
+
+    header {
+        gap: 15px;
+    }
+
+}

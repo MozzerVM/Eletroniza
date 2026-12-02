@@ -452,3 +452,76 @@ main > section:last-of-type button:hover {
         flex-wrap: wrap;
     }
 }
+
+
+/* =====================================
+   TEMAS DO ELET RONIZA
+===================================== */
+
+/* TEMA CLARO */
+body[data-tema="claro"] {
+    background: #ffffff;
+    color: #292929;
+}
+
+body[data-tema="claro"] main > section:not(:first-of-type) {
+    background: #f7f7f7;
+    border-color: #dddddd;
+}
+
+body[data-tema="claro"] main > section:first-of-type {
+    background: #eeeeee;
+    border-color: #dddddd;
+}
+
+body[data-tema="claro"] label,
+body[data-tema="claro"] #seguranca h3 {
+    color: #292929;
+}
+
+/* TEMA ESCURO */
+body[data-tema="escuro"] {
+    background: #17121d;
+    color: #f5effb;
+}
+
+body[data-tema="escuro"] main > section:not(:first-of-type) {
+    background: #261c30;
+    border-color: #49365b;
+}
+
+body[data-tema="escuro"] main > section:first-of-type {
+    background: #30223d;
+    border-color: #49365b;
+}
+
+body[data-tema="escuro"] main > section:first-of-type h1,
+body[data-tema="escuro"] main > section:first-of-type p,
+body[data-tema="escuro"] label,
+body[data-tema="escuro"] #seguranca h3,
+body[data-tema="escuro"] #seguranca p {
+    color: #f5effb;
+}
+
+body[data-tema="escuro"] main > nav a {
+    background: #30223d;
+    color: #eadbfa;
+    border-color: #49365b;
+}
+
+body[data-tema="escuro"] input:not([type="checkbox"]):not([type="file"]),
+body[data-tema="escuro"] select,
+body[data-tema="escuro"] textarea {
+    background: #382a45;
+    color: white;
+    border-color: #604775;
+}
+
+body[data-tema="escuro"] #versao {
+    background: #49365b !important;
+    color: #eadbfa !important;
+}
+
+body[data-tema="escuro"] #seguranca > div {
+    border-color: #49365b;
+}

@@ -5,154 +5,182 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="css/usuarios.css">
+    <link rel="stylesheet" href="../css/usuarios.css">
+     <link rel="stylesheet" href="../css/tema.css">
     <title>EletroNiza - Gerenciamento de Usuários</title>
 </head>
 
 <body>
 
-    <!-- MENU LATERAL -->
-    <aside>
+    <script>
+    (function () {
+        try {
+            const configuracoes = JSON.parse(
+                localStorage.getItem("eletroNizaConfiguracoes") || "{}"
+            );
 
+            const tema = configuracoes.tema || "roxo";
+
+            if (tema === "escuro" || tema === "claro") {
+                document.body.setAttribute("data-tema", tema);
+            }
+        } catch (erro) {
+            console.error("Erro ao carregar tema:", erro);
+        }
+    })();
+</script>
+
+    <aside>
         <h1>EletroNiza</h1>
         <p>Gestão Inteligente de Laboratórios e Oficinas</p>
 
         <nav>
             <ul>
-                <li><a href="#">Painel Inicial</a></li>
-                <li><a href="#">Armários</a></li>
-                <li><a href="#">Ferramentas</a></li>
-                <li><a href="#">Locação</a></li>
-                <li><a href="#">Devolução</a></li>
-                <li><a href="#">Histórico</a></li>
-                <li><a href="#">Relatórios</a></li>
-                <li><a href="#">Usuários</a></li>
-                <li><a href="#">Configurações</a></li>
+                <li><a href="painelinicio.html">Painel Inicial</a></li>
+                <li><a href="cadastroDeArmario.html">Armários</a></li>
+                <li><a href="cadastroDeFerramenta.html">Ferramentas</a></li>
+                <li><a href="locacao.html">Locação</a></li>
+                <li><a href="devolução de ferramentas.html">Devolução</a></li>
+                <li><a href="historicoDeMovimento.html">Histórico</a></li>
+                <li><a href="relatorios.html">Relatórios</a></li>
+                <li><a href="gerenciamentoDeUsuario.html">Usuários</a></li>
+                <li><a href="configuracoes.html">Configurações</a></li>
             </ul>
         </nav>
-
     </aside>
 
-
-    <!-- CONTEÚDO PRINCIPAL -->
     <main>
 
-        <!-- CABEÇALHO -->
         <header>
             <p>Olá, Victor!</p>
-            <a href="#">Sair</a>
+            <a href="inicio.html">Sair</a>
         </header>
 
-
-        <!-- TÍTULO -->
         <section>
-
             <h1>Gerenciamento de Usuários</h1>
-
-            <p>
-                Cadastre, edite e gerencie os usuários do sistema.
-            </p>
-
+            <p>Cadastre, edite e gerencie os usuários do sistema.</p>
         </section>
 
-
         <!-- INDICADORES -->
-        <section>
 
+        <section>
             <article>
                 <h2>Total de Usuários</h2>
-                <p>24</p>
+                <p id="totalUsuarios">0</p>
             </article>
 
             <article>
                 <h2>Usuários Ativos</h2>
-                <p>22</p>
+                <p id="usuariosAtivos">0</p>
             </article>
 
             <article>
                 <h2>Usuários Bloqueados</h2>
-                <p>2</p>
+                <p id="usuariosBloqueados">0</p>
             </article>
 
             <article>
                 <h2>Administradores</h2>
-                <p>3</p>
+                <p id="totalAdministradores">0</p>
             </article>
-
         </section>
 
+        <!-- CADASTRO -->
 
-        <!-- CADASTRAR NOVO USUÁRIO -->
         <section>
-
             <h2>Cadastrar Novo Usuário</h2>
 
-            <form action="#" method="post">
+            <form id="formUsuario">
 
                 <div>
                     <label for="nome">Nome Completo *</label>
-
-                    <input type="text" id="nome" name="nome"
-                           placeholder="Digite o nome completo..." required>
+                    <input
+                        type="text"
+                        id="nome"
+                        name="nome"
+                        placeholder="Digite o nome completo..."
+                        maxlength="100"
+                        required>
                 </div>
 
                 <div>
                     <label for="email">E-mail *</label>
-
-                    <input type="email" id="email" name="email"
-                           placeholder="Digite o e-mail..." required>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Digite o e-mail..."
+                        maxlength="100"
+                        required>
                 </div>
 
                 <div>
                     <label for="login">Login *</label>
+                    <input
+                        type="text"
+                        id="login"
+                        name="login"
+                        placeholder="Digite o login..."
+                        minlength="3"
+                        maxlength="50"
+                        required>
+                </div>
 
-                    <input type="text" id="login" name="login"
-                           placeholder="Digite o login..." required>
+                <div>
+                    <label for="senha">Senha *</label>
+                    <input
+                        type="password"
+                        id="senha"
+                        name="senha"
+                        placeholder="Digite a senha..."
+                        minlength="8"
+                        maxlength="128"
+                        required>
                 </div>
 
                 <div>
                     <label for="tipo">Tipo de Usuário *</label>
-
                     <select id="tipo" name="tipo" required>
                         <option value="operador">Operador</option>
                         <option value="administrador">Administrador</option>
                         <option value="supervisor">Supervisor</option>
-                        <option value="aluno">Aluno</option>
-                        <option value="professor">Professor</option>
                     </select>
                 </div>
 
                 <div>
                     <label for="status">Status</label>
-
                     <select id="status" name="status">
                         <option value="ativo">Ativo</option>
                         <option value="bloqueado">Bloqueado</option>
                     </select>
                 </div>
 
-                <button type="submit">Cadastrar</button>
+                <button type="submit" id="btnCadastrar">
+                    Cadastrar
+                </button>
 
             </form>
 
+            <p id="mensagemCadastro" role="status" aria-live="polite"></p>
         </section>
 
-
         <!-- LISTA DE USUÁRIOS -->
-        <section>
 
+        <section>
             <h2>Lista de Usuários</h2>
 
             <div>
-                <input type="search"
-                       placeholder="Pesquisar por nome, login ou e-mail...">
+                <input
+                    type="search"
+                    id="pesquisaUsuario"
+                    placeholder="Pesquisar por nome, login ou e-mail...">
 
-                <button type="button">Filtrar</button>
+                <button type="button" id="btnFiltrar">
+                    Filtrar
+                </button>
             </div>
 
-
             <table border="1">
-
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -165,101 +193,514 @@
                     </tr>
                 </thead>
 
-                <tbody>
-
+                <tbody id="listaUsuarios">
                     <tr>
-                        <td>001</td>
-                        <td>Victor Silva</td>
-                        <td>victor@email.com</td>
-                        <td>victorvm</td>
-                        <td>Administrador</td>
-                        <td>Ativo</td>
-                        <td>
-                            <button type="button">Visualizar</button>
-                            <button type="button">Editar</button>
-                            <button type="button">Excluir</button>
-                        </td>
+                        <td colspan="7">Carregando usuários...</td>
                     </tr>
-
-                    <tr>
-                        <td>002</td>
-                        <td>Ana Paula Souza</td>
-                        <td>ana@email.com</td>
-                        <td>anapaula</td>
-                        <td>Operador</td>
-                        <td>Ativo</td>
-                        <td>
-                            <button type="button">Visualizar</button>
-                            <button type="button">Editar</button>
-                            <button type="button">Excluir</button>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>003</td>
-                        <td>Lucas Ferreira</td>
-                        <td>lucas@email.com</td>
-                        <td>lucasf</td>
-                        <td>Operador</td>
-                        <td>Ativo</td>
-                        <td>
-                            <button type="button">Visualizar</button>
-                            <button type="button">Editar</button>
-                            <button type="button">Excluir</button>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>004</td>
-                        <td>Mariana Costa</td>
-                        <td>mariana@email.com</td>
-                        <td>mariana</td>
-                        <td>Operador</td>
-                        <td>Ativo</td>
-                        <td>
-                            <button type="button">Visualizar</button>
-                            <button type="button">Editar</button>
-                            <button type="button">Excluir</button>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>005</td>
-                        <td>Diego Santos</td>
-                        <td>diego@email.com</td>
-                        <td>diego_s</td>
-                        <td>Supervisor</td>
-                        <td>Bloqueado</td>
-                        <td>
-                            <button type="button">Visualizar</button>
-                            <button type="button">Editar</button>
-                            <button type="button">Desbloquear</button>
-                        </td>
-                    </tr>
-
                 </tbody>
-
             </table>
 
-
-            <!-- PAGINAÇÃO -->
-            <div>
-
-                <p>Mostrando 1 a 5 de 24 usuários</p>
-
-                <button type="button">Anterior</button>
-                <button type="button">1</button>
-                <button type="button">2</button>
-                <button type="button">3</button>
-                <button type="button">4</button>
-                <button type="button">5</button>
-                <button type="button">Próximo</button>
-
-            </div>
-
+            <p id="mensagemLista" role="status" aria-live="polite"></p>
         </section>
 
     </main>
+
+    <!-- ==========================================
+         INTEGRAÇÃO COM A API
+         ========================================== -->
+
+    <script>
+
+        const API_URL = "http://127.0.0.1:8000";
+
+        const formUsuario = document.getElementById("formUsuario");
+        const listaUsuarios = document.getElementById("listaUsuarios");
+
+        const mensagemCadastro = document.getElementById("mensagemCadastro");
+        const mensagemLista = document.getElementById("mensagemLista");
+
+        const pesquisaUsuario = document.getElementById("pesquisaUsuario");
+        const btnFiltrar = document.getElementById("btnFiltrar");
+        const btnCadastrar = document.getElementById("btnCadastrar");
+
+        let usuariosCarregados = [];
+
+        // ==========================================
+        // MOSTRAR MENSAGENS
+        // ==========================================
+
+        function mostrarMensagem(elemento, mensagem) {
+            elemento.textContent = mensagem;
+        }
+
+        // ==========================================
+        // REQUISIÇÕES PARA A API
+        // ==========================================
+
+        async function requisicaoAPI(url, opcoes = {}) {
+
+            const resposta = await fetch(url, opcoes);
+
+            let resultado = {};
+
+            try {
+                resultado = await resposta.json();
+            } catch {
+                resultado = {};
+            }
+
+            if (!resposta.ok) {
+                throw new Error(
+                    resultado.detail ||
+                    resultado.mensagem ||
+                    "Ocorreu um erro na operação."
+                );
+            }
+
+            return resultado;
+        }
+
+        // ==========================================
+        // CRIAR CÉLULA
+        // ==========================================
+
+        function criarCelula(texto) {
+
+            const td = document.createElement("td");
+
+            td.textContent = texto ?? "";
+
+            return td;
+        }
+
+        // ==========================================
+        // CRIAR BOTÃO
+        // ==========================================
+
+        function criarBotao(texto, classe, acao) {
+
+            const botao = document.createElement("button");
+
+            botao.type = "button";
+            botao.textContent = texto;
+            botao.className = `btn-acao ${classe}`;
+
+            botao.addEventListener("click", acao);
+
+            return botao;
+        }
+
+        // ==========================================
+        // ATUALIZAR INDICADORES
+        // ==========================================
+
+        function atualizarIndicadores(usuarios) {
+
+            document.getElementById("totalUsuarios").textContent =
+                usuarios.length;
+
+            document.getElementById("usuariosAtivos").textContent =
+                usuarios.filter(u => u.status === "ativo").length;
+
+            document.getElementById("usuariosBloqueados").textContent =
+                usuarios.filter(u => u.status === "bloqueado").length;
+
+            document.getElementById("totalAdministradores").textContent =
+                usuarios.filter(u => u.tipo === "administrador").length;
+        }
+
+        // ==========================================
+        // MOSTRAR USUÁRIOS NA TABELA
+        // ==========================================
+
+        function mostrarUsuarios(usuarios) {
+
+            listaUsuarios.replaceChildren();
+
+            if (usuarios.length === 0) {
+
+                const linha = document.createElement("tr");
+                const celula = criarCelula("Nenhum usuário encontrado.");
+
+                celula.colSpan = 7;
+
+                linha.appendChild(celula);
+                listaUsuarios.appendChild(linha);
+
+                return;
+            }
+
+            usuarios.forEach(usuario => {
+
+                const linha = document.createElement("tr");
+
+                linha.appendChild(criarCelula(usuario.id));
+                linha.appendChild(criarCelula(usuario.nome));
+                linha.appendChild(criarCelula(usuario.email));
+                linha.appendChild(criarCelula(usuario.login));
+
+                const tipos = {
+                    administrador: "Administrador",
+                    operador: "Operador",
+                    supervisor: "Supervisor"
+                };
+
+                linha.appendChild(
+                    criarCelula(tipos[usuario.tipo] || usuario.tipo)
+                );
+
+                const celulaStatus = criarCelula(
+                    usuario.status === "ativo" ? "Ativo" : "Bloqueado"
+                );
+
+                celulaStatus.className =
+                    usuario.status === "ativo"
+                        ? "status-ativo"
+                        : "status-bloqueado";
+
+                linha.appendChild(celulaStatus);
+
+                // COLUNA DE AÇÕES
+
+                const celulaAcoes = document.createElement("td");
+                celulaAcoes.className = "acoes-usuario";
+
+                const botaoEditar = criarBotao(
+                    "Editar",
+                    "btn-editar",
+                    () => editarUsuario(usuario)
+                );
+
+                const botaoStatus = criarBotao(
+                    usuario.status === "ativo" ? "Bloquear" : "Ativar",
+                    usuario.status === "ativo"
+                        ? "btn-bloquear"
+                        : "btn-ativar",
+                    () => alterarStatusUsuario(usuario)
+                );
+
+                const botaoExcluir = criarBotao(
+                    "Excluir",
+                    "btn-excluir",
+                    () => excluirUsuario(usuario)
+                );
+
+                celulaAcoes.append(
+                    botaoEditar,
+                    botaoStatus,
+                    botaoExcluir
+                );
+
+                linha.appendChild(celulaAcoes);
+
+                listaUsuarios.appendChild(linha);
+            });
+        }
+
+        // ==========================================
+        // CARREGAR USUÁRIOS DO MYSQL
+        // ==========================================
+
+        async function carregarUsuarios() {
+
+            try {
+
+                mostrarMensagem(
+                    mensagemLista,
+                    "Carregando usuários..."
+                );
+
+                usuariosCarregados = await requisicaoAPI(
+                    `${API_URL}/usuarios`
+                );
+
+                atualizarIndicadores(usuariosCarregados);
+
+                if (pesquisaUsuario.value.trim()) {
+                    filtrarUsuarios();
+                } else {
+                    mostrarUsuarios(usuariosCarregados);
+                }
+
+                mostrarMensagem(
+                    mensagemLista,
+                    "Usuários carregados com sucesso!"
+                );
+
+            } catch (erro) {
+
+                console.error(erro);
+
+                mostrarMensagem(
+                    mensagemLista,
+                    "Erro ao carregar usuários. Verifique se a API está ligada."
+                );
+
+                listaUsuarios.replaceChildren();
+
+                const linha = document.createElement("tr");
+                const celula = criarCelula(
+                    "Não foi possível carregar os usuários."
+                );
+
+                celula.colSpan = 7;
+
+                linha.appendChild(celula);
+                listaUsuarios.appendChild(linha);
+            }
+        }
+
+        // ==========================================
+        // CADASTRAR NOVO USUÁRIO
+        // ==========================================
+
+        formUsuario.addEventListener("submit", async function(evento) {
+
+            evento.preventDefault();
+
+            btnCadastrar.disabled = true;
+            btnCadastrar.textContent = "Cadastrando...";
+
+            mostrarMensagem(mensagemCadastro, "");
+
+            const dados = {
+
+                nome: document.getElementById("nome").value.trim(),
+
+                email: document.getElementById("email").value.trim(),
+
+                login: document.getElementById("login").value.trim(),
+
+                senha: document.getElementById("senha").value,
+
+                tipo: document.getElementById("tipo").value,
+
+                status: document.getElementById("status").value
+            };
+
+            try {
+
+                const resultado = await requisicaoAPI(
+                    `${API_URL}/usuarios`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(dados)
+                    }
+                );
+
+                mostrarMensagem(
+                    mensagemCadastro,
+                    resultado.mensagem || "Usuário cadastrado com sucesso!"
+                );
+
+                formUsuario.reset();
+
+                await carregarUsuarios();
+
+            } catch (erro) {
+
+                console.error(erro);
+
+                mostrarMensagem(
+                    mensagemCadastro,
+                    erro.message || "Erro ao cadastrar usuário."
+                );
+
+            } finally {
+
+                btnCadastrar.disabled = false;
+                btnCadastrar.textContent = "Cadastrar";
+            }
+        });
+
+        // ==========================================
+        // EDITAR USUÁRIO
+        // ==========================================
+
+        async function editarUsuario(usuario) {
+
+            const novoNome = prompt(
+                "Nome completo:",
+                usuario.nome
+            );
+
+            if (novoNome === null) return;
+
+            const novoEmail = prompt(
+                "E-mail:",
+                usuario.email
+            );
+
+            if (novoEmail === null) return;
+
+            const novoLogin = prompt(
+                "Login:",
+                usuario.login
+            );
+
+            if (novoLogin === null) return;
+
+            const novoTipo = prompt(
+                "Tipo: administrador, operador ou supervisor",
+                usuario.tipo
+            );
+
+            if (novoTipo === null) return;
+
+            const dados = {
+                nome: novoNome.trim(),
+                email: novoEmail.trim(),
+                login: novoLogin.trim(),
+                tipo: novoTipo.trim().toLowerCase()
+            };
+
+            if (
+                !dados.nome ||
+                !dados.email ||
+                !dados.login ||
+                !["administrador", "operador", "supervisor"].includes(dados.tipo)
+            ) {
+                alert("Confira os dados informados e tente novamente.");
+                return;
+            }
+
+            try {
+
+                const resultado = await requisicaoAPI(
+                    `${API_URL}/usuarios/${usuario.id}`,
+                    {
+                        method: "PUT",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(dados)
+                    }
+                );
+
+                alert(
+                    resultado.mensagem ||
+                    "Usuário atualizado com sucesso!"
+                );
+
+                await carregarUsuarios();
+
+            } catch (erro) {
+
+                console.error(erro);
+                alert(erro.message || "Erro ao editar usuário.");
+            }
+        }
+
+        // ==========================================
+        // BLOQUEAR OU ATIVAR USUÁRIO
+        // ==========================================
+
+        async function alterarStatusUsuario(usuario) {
+
+            const acao = usuario.status === "ativo"
+                ? "bloquear"
+                : "ativar";
+
+            const confirmar = confirm(
+                `Deseja realmente ${acao} o usuário ${usuario.nome}?`
+            );
+
+            if (!confirmar) return;
+
+            try {
+
+                const resultado = await requisicaoAPI(
+                    `${API_URL}/usuarios/${usuario.id}/status`,
+                    {
+                        method: "PATCH"
+                    }
+                );
+
+                alert(
+                    resultado.mensagem ||
+                    "Status atualizado com sucesso!"
+                );
+
+                await carregarUsuarios();
+
+            } catch (erro) {
+
+                console.error(erro);
+                alert(erro.message || "Erro ao alterar status.");
+            }
+        }
+
+        // ==========================================
+        // EXCLUIR USUÁRIO
+        // ==========================================
+
+        async function excluirUsuario(usuario) {
+
+            const confirmar = confirm(
+                `Tem certeza que deseja excluir o usuário ${usuario.nome}?\n\nEssa ação não poderá ser desfeita.`
+            );
+
+            if (!confirmar) return;
+
+            try {
+
+                const resultado = await requisicaoAPI(
+                    `${API_URL}/usuarios/${usuario.id}`,
+                    {
+                        method: "DELETE"
+                    }
+                );
+
+                alert(
+                    resultado.mensagem ||
+                    "Usuário excluído com sucesso!"
+                );
+
+                await carregarUsuarios();
+
+            } catch (erro) {
+
+                console.error(erro);
+                alert(erro.message || "Erro ao excluir usuário.");
+            }
+        }
+
+        // ==========================================
+        // PESQUISAR USUÁRIOS
+        // ==========================================
+
+        function filtrarUsuarios() {
+
+            const termo = pesquisaUsuario.value
+                .trim()
+                .toLowerCase();
+
+            const filtrados = usuariosCarregados.filter(usuario => {
+
+                return (
+                    String(usuario.nome || "").toLowerCase().includes(termo) ||
+                    String(usuario.login || "").toLowerCase().includes(termo) ||
+                    String(usuario.email || "").toLowerCase().includes(termo)
+                );
+            });
+
+            mostrarUsuarios(filtrados);
+        }
+
+        btnFiltrar.addEventListener("click", filtrarUsuarios);
+
+        pesquisaUsuario.addEventListener("input", filtrarUsuarios);
+
+        // ==========================================
+        // INICIAR PÁGINA
+        // ==========================================
+
+        carregarUsuarios();
+
+    </script>
 
 </body>
 </html>

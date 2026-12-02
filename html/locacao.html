@@ -1,0 +1,895 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="../css/locacao.css">
+    <link rel="stylesheet" href="../css/tema.css">
+
+    <title>EletroNiza - Locações</title>
+</head>
+
+<body>
+
+    <!-- APLICAR TEMA SALVO -->
+    <script>
+        (function () {
+            try {
+                const configuracoes = JSON.parse(
+                    localStorage.getItem("eletroNizaConfiguracoes") || "{}"
+                );
+
+                const tema = configuracoes.tema || "roxo";
+
+                if (tema === "escuro" || tema === "claro") {
+                    document.body.setAttribute("data-tema", tema);
+                }
+            } catch (erro) {
+                console.error("Erro ao carregar tema:", erro);
+            }
+        })();
+    </script>
+
+    <!-- MENU LATERAL -->
+    <aside>
+        <h1>EletroNiza</h1>
+        <p>Gestão Inteligente de Laboratórios e Oficinas</p>
+
+        <nav>
+            <ul>
+                <li><a href="painelinicio.html">Painel Inicial</a></li>
+                <li><a href="cadastroDeArmario.html">Armários</a></li>
+                <li><a href="cadastroDeFerramenta.html">Ferramentas</a></li>
+                <li><a href="locacao.html" class="ativo">Locação</a></li>
+                <li><a href="devolução de ferramentas.html">Devolução</a></li>
+                <li><a href="historicoDeMovimento.html">Histórico</a></li>
+                <li><a href="relatorios.html">Relatórios</a></li>
+                <li><a href="gerenciamentoDeUsuario.html">Usuários</a></li>
+                <li><a href="configuracoes.html">Configurações</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main>
+
+        <header>
+            <div>
+                <h2>Olá, Victor!</h2>
+            </div>
+
+            <div>
+                <a href="#">Sair</a>
+            </div>
+        </header>
+
+        <section>
+            <h1>Gerenciamento de Locações</h1>
+            <p>Registre locações e acompanhe as devoluções das ferramentas.</p>
+        </section>
+
+        <!-- FORMULÁRIO DE LOCAÇÃO -->
+        <section>
+
+            <h2>Nova Locação</h2>
+
+            <form id="formLocacao">
+
+                <div>
+                    <label for="usuario">Usuário responsável *</label>
+
+                    <select id="usuario" required>
+                        <option value="">Selecione um usuário</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="ferramenta">Ferramenta *</label>
+
+                    <select id="ferramenta" required>
+                        <option value="">Selecione uma ferramenta</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="quantidade">Quantidade *</label>
+
+                    <input
+                        type="number"
+                        id="quantidade"
+                        min="1"
+                        value="1"
+                        required
+                    >
+
+                    <p id="estoqueDisponivel"></p>
+                </div>
+
+                <div>
+                    <label for="previsao">Previsão de devolução *</label>
+
+                    <input
+                        type="date"
+                        id="previsao"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="observacoes">Observações</label>
+
+                    <textarea
+                        id="observacoes"
+                        placeholder="Observações sobre a locação..."
+                    ></textarea>
+                </div>
+
+                <button type="submit">
+                    Registrar Locação
+                </button>
+
+                <button type="reset">
+                    Limpar
+                </button>
+
+            </form>
+
+            <p id="mensagem"></p>
+
+        </section>
+
+        <!-- LISTA DE LOCAÇÕES -->
+        <section>
+
+            <h2>Lista de Locações</h2>
+
+            <div>
+                <input
+                    type="search"
+                    id="campoBusca"
+                    placeholder="Pesquisar por usuário ou ferramenta..."
+                >
+
+                <button type="button" id="botaoFiltrar">
+                    Filtrar
+                </button>
+            </div>
+
+            <table border="1">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Usuário</th>
+                        <th>Ferramenta</th>
+                        <th>Quantidade</th>
+                        <th>Data da Locação</th>
+                        <th>Previsão</th>
+                        <th>Devolução</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody id="listaLocacoes">
+                    <tr>
+                        <td colspan="9">Carregando locações...</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+            <p id="totalRegistros">Carregando registros...</p>
+
+        </section>
+
+    </main>
+
+    <script>
+
+        // ==========================================
+        // CONFIGURAÇÕES INICIAIS
+        // ==========================================
+
+        const API = "http://127.0.0.1:8000";
+
+        const formulario = document.getElementById("formLocacao");
+
+        const campoUsuario = document.getElementById("usuario");
+        const campoFerramenta = document.getElementById("ferramenta");
+        const campoQuantidade = document.getElementById("quantidade");
+        const campoPrevisao = document.getElementById("previsao");
+        const campoObservacoes = document.getElementById("observacoes");
+
+        const estoqueDisponivel = document.getElementById("estoqueDisponivel");
+
+        const listaLocacoes = document.getElementById("listaLocacoes");
+        const campoBusca = document.getElementById("campoBusca");
+        const mensagem = document.getElementById("mensagem");
+
+
+        // ==========================================
+        // LER CONFIGURAÇÕES SALVAS
+        // ==========================================
+
+        function obterConfiguracoes() {
+
+            try {
+                return JSON.parse(
+                    localStorage.getItem("eletroNizaConfiguracoes") || "{}"
+                );
+            } catch (erro) {
+                console.error("Erro ao ler configurações:", erro);
+                return {};
+            }
+        }
+
+
+        // ==========================================
+        // PRAZO MÁXIMO DE LOCAÇÃO
+        // ==========================================
+
+        function obterPrazoMaximo() {
+
+            const configuracoes = obterConfiguracoes();
+
+            const prazo = Number(configuracoes.prazo);
+
+            return Number.isInteger(prazo) && prazo > 0
+                ? prazo
+                : 30;
+        }
+
+
+        // ==========================================
+        // LIMITE DE FERRAMENTAS POR LOCAÇÃO
+        // ==========================================
+
+        function obterLimiteFerramentas() {
+
+            const configuracoes = obterConfiguracoes();
+
+            const limite = Number(configuracoes.limite);
+
+            return Number.isInteger(limite) && limite > 0
+                ? limite
+                : 5;
+        }
+
+
+        // ==========================================
+        // FORMATAR DATA LOCAL
+        // ==========================================
+
+        function formatarDataInput(data) {
+
+            const ano = data.getFullYear();
+            const mes = String(data.getMonth() + 1).padStart(2, "0");
+            const dia = String(data.getDate()).padStart(2, "0");
+
+            return `${ano}-${mes}-${dia}`;
+        }
+
+
+        // ==========================================
+        // APLICAR PRAZO MÁXIMO
+        // ==========================================
+
+        function aplicarPrazoMaximo() {
+
+            const prazo = obterPrazoMaximo();
+
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+
+            const dataMaxima = new Date(hoje);
+            dataMaxima.setDate(dataMaxima.getDate() + prazo);
+
+            campoPrevisao.min = formatarDataInput(hoje);
+            campoPrevisao.max = formatarDataInput(dataMaxima);
+        }
+
+
+        aplicarPrazoMaximo();
+
+
+        // ==========================================
+        // APLICAR LIMITE DE FERRAMENTAS
+        // ==========================================
+
+        function aplicarLimiteFerramentas() {
+
+            const limite = obterLimiteFerramentas();
+
+            campoQuantidade.max = limite;
+        }
+
+
+        aplicarLimiteFerramentas();
+
+
+        // ==========================================
+        // MENSAGENS
+        // ==========================================
+
+        function mostrarMensagem(texto, erro = false) {
+
+            mensagem.textContent = texto;
+            mensagem.style.color = erro ? "red" : "green";
+        }
+
+
+        // ==========================================
+        // VERIFICAR RESPOSTA DA API
+        // ==========================================
+
+        async function verificarResposta(resposta) {
+
+            if (!resposta.ok) {
+
+                let detalhe = "Ocorreu um erro na operação.";
+
+                try {
+                    const dados = await resposta.json();
+                    detalhe = dados.detail || detalhe;
+                } catch (erro) {}
+
+                throw new Error(detalhe);
+            }
+
+            if (resposta.status === 204) {
+                return null;
+            }
+
+            return await resposta.json();
+        }
+
+
+        // ==========================================
+        // CARREGAR USUÁRIOS
+        // ==========================================
+
+        async function carregarUsuarios() {
+
+            const resposta = await fetch(`${API}/usuarios`);
+            const usuarios = await verificarResposta(resposta);
+
+            campoUsuario.innerHTML = "";
+
+            const inicial = document.createElement("option");
+
+            inicial.value = "";
+            inicial.textContent = "Selecione um usuário";
+
+            campoUsuario.appendChild(inicial);
+
+            usuarios.forEach(usuario => {
+
+                if (usuario.status !== "ativo") return;
+
+                const opcao = document.createElement("option");
+
+                opcao.value = usuario.id;
+                opcao.textContent = usuario.nome;
+
+                campoUsuario.appendChild(opcao);
+            });
+        }
+
+
+        // ==========================================
+        // CARREGAR FERRAMENTAS
+        // ==========================================
+
+        async function carregarFerramentas() {
+
+            const resposta = await fetch(`${API}/ferramentas`);
+            const ferramentas = await verificarResposta(resposta);
+
+            campoFerramenta.innerHTML = "";
+
+            const inicial = document.createElement("option");
+
+            inicial.value = "";
+            inicial.textContent = "Selecione uma ferramenta";
+
+            campoFerramenta.appendChild(inicial);
+
+            ferramentas.forEach(ferramenta => {
+
+                if (ferramenta.quantidade_disponivel <= 0) return;
+
+                const opcao = document.createElement("option");
+
+                opcao.value = ferramenta.id;
+
+                opcao.textContent =
+                    `${ferramenta.nome} (${ferramenta.quantidade_disponivel} disponíveis)`;
+
+                opcao.dataset.estoque = ferramenta.quantidade_disponivel;
+
+                campoFerramenta.appendChild(opcao);
+            });
+        }
+
+
+        // ==========================================
+        // MOSTRAR ESTOQUE E LIMITE DISPONÍVEL
+        // ==========================================
+
+        campoFerramenta.addEventListener("change", function() {
+
+            const opcao = campoFerramenta.selectedOptions[0];
+
+            if (!opcao || !opcao.value) {
+
+                estoqueDisponivel.textContent = "";
+
+                campoQuantidade.max = obterLimiteFerramentas();
+
+                return;
+            }
+
+            const estoque = Number(opcao.dataset.estoque);
+            const limite = obterLimiteFerramentas();
+
+            const quantidadeMaxima = Math.min(estoque, limite);
+
+            estoqueDisponivel.textContent =
+                `Estoque disponível: ${estoque}. Limite por locação: ${limite}.`;
+
+            campoQuantidade.max = quantidadeMaxima;
+            campoQuantidade.value = 1;
+        });
+
+
+        // ==========================================
+        // VALIDAR PRAZO E QUANTIDADE
+        // ==========================================
+
+        function validarLocacao() {
+
+            const prazoMaximo = obterPrazoMaximo();
+            const limiteFerramentas = obterLimiteFerramentas();
+
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+
+            const dataEscolhida = new Date(
+                campoPrevisao.value + "T00:00:00"
+            );
+
+            const dataLimite = new Date(hoje);
+
+            dataLimite.setDate(
+                dataLimite.getDate() + prazoMaximo
+            );
+
+            // VALIDAR DATA
+
+            if (!campoPrevisao.value) {
+
+                mostrarMensagem(
+                    "Informe a previsão de devolução.",
+                    true
+                );
+
+                return false;
+            }
+
+            if (
+                isNaN(dataEscolhida.getTime()) ||
+                dataEscolhida < hoje
+            ) {
+
+                mostrarMensagem(
+                    "A previsão de devolução não pode ser anterior a hoje.",
+                    true
+                );
+
+                return false;
+            }
+
+            if (dataEscolhida > dataLimite) {
+
+                mostrarMensagem(
+                    `O prazo máximo permitido é de ${prazoMaximo} dias.`,
+                    true
+                );
+
+                return false;
+            }
+
+
+            // VALIDAR QUANTIDADE
+
+            const quantidade = Number(campoQuantidade.value);
+
+            if (
+                !Number.isInteger(quantidade) ||
+                quantidade < 1
+            ) {
+
+                mostrarMensagem(
+                    "Informe uma quantidade válida.",
+                    true
+                );
+
+                return false;
+            }
+
+            if (quantidade > limiteFerramentas) {
+
+                mostrarMensagem(
+                    `O limite máximo é de ${limiteFerramentas} ferramenta(s) por locação.`,
+                    true
+                );
+
+                return false;
+            }
+
+            const opcao = campoFerramenta.selectedOptions[0];
+
+            if (!opcao || !opcao.value) {
+
+                mostrarMensagem(
+                    "Selecione uma ferramenta.",
+                    true
+                );
+
+                return false;
+            }
+
+            const estoque = Number(opcao.dataset.estoque);
+
+            if (quantidade > estoque) {
+
+                mostrarMensagem(
+                    `Estoque insuficiente. Disponível: ${estoque}.`,
+                    true
+                );
+
+                return false;
+            }
+
+            return true;
+        }
+
+
+        // ==========================================
+        // CADASTRAR LOCAÇÃO
+        // ==========================================
+
+        formulario.addEventListener("submit", async function(evento) {
+
+            evento.preventDefault();
+
+            if (!validarLocacao()) {
+                return;
+            }
+
+            const dados = {
+
+                usuario_id: Number(campoUsuario.value),
+
+                ferramenta_id: Number(campoFerramenta.value),
+
+                quantidade: Number(campoQuantidade.value),
+
+                previsao_devolucao: campoPrevisao.value,
+
+                observacoes: campoObservacoes.value.trim() || null
+            };
+
+            try {
+
+                const resposta = await fetch(`${API}/locacoes`, {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(dados)
+                });
+
+                await verificarResposta(resposta);
+
+                mostrarMensagem("Locação registrada com sucesso!");
+
+                formulario.reset();
+
+                estoqueDisponivel.textContent = "";
+
+                aplicarPrazoMaximo();
+                aplicarLimiteFerramentas();
+
+                await carregarFerramentas();
+                await carregarLocacoes();
+
+            } catch (erro) {
+
+                mostrarMensagem(
+                    "Erro: " + erro.message,
+                    true
+                );
+            }
+        });
+
+
+        // ==========================================
+        // LIMPAR FORMULÁRIO
+        // ==========================================
+
+        formulario.addEventListener("reset", function() {
+
+            estoqueDisponivel.textContent = "";
+
+            setTimeout(() => {
+
+                aplicarPrazoMaximo();
+                aplicarLimiteFerramentas();
+
+            }, 0);
+        });
+
+
+        // ==========================================
+        // CARREGAR LOCAÇÕES
+        // ==========================================
+
+        async function carregarLocacoes() {
+
+            try {
+
+                const busca = encodeURIComponent(
+                    campoBusca.value.trim()
+                );
+
+                const resposta = await fetch(
+                    `${API}/locacoes?busca=${busca}`
+                );
+
+                const locacoes = await verificarResposta(resposta);
+
+                listaLocacoes.innerHTML = "";
+
+                if (locacoes.length === 0) {
+
+                    const linha = document.createElement("tr");
+                    const coluna = document.createElement("td");
+
+                    coluna.colSpan = 9;
+
+                    coluna.textContent =
+                        "Nenhuma locação encontrada.";
+
+                    linha.appendChild(coluna);
+                    listaLocacoes.appendChild(linha);
+                }
+
+                locacoes.forEach(locacao => {
+
+                    const linha = document.createElement("tr");
+
+                    adicionarColuna(linha, locacao.id);
+                    adicionarColuna(linha, locacao.usuario_nome);
+                    adicionarColuna(linha, locacao.ferramenta_nome);
+                    adicionarColuna(linha, locacao.quantidade);
+
+                    adicionarColuna(
+                        linha,
+                        formatarData(locacao.data_locacao)
+                    );
+
+                    adicionarColuna(
+                        linha,
+                        formatarData(locacao.previsao_devolucao)
+                    );
+
+                    adicionarColuna(
+                        linha,
+                        locacao.data_devolucao
+                            ? formatarData(locacao.data_devolucao)
+                            : "Pendente"
+                    );
+
+
+                    // STATUS
+
+                    const status = {
+
+                        ativa: "Ativa",
+                        atrasada: "Atrasada",
+                        concluida: "Concluída"
+                    };
+
+                    const colunaStatus = document.createElement("td");
+
+                    const etiquetaStatus = document.createElement("span");
+
+                    etiquetaStatus.textContent =
+                        status[locacao.status] || locacao.status;
+
+                    etiquetaStatus.className =
+                        `status-${locacao.status}`;
+
+                    colunaStatus.appendChild(etiquetaStatus);
+
+                    linha.appendChild(colunaStatus);
+
+
+                    // AÇÕES
+
+                    const colunaAcoes = document.createElement("td");
+
+                    if (
+                        locacao.status === "ativa" ||
+                        locacao.status === "atrasada"
+                    ) {
+
+                        const botaoDevolver =
+                            document.createElement("button");
+
+                        botaoDevolver.type = "button";
+                        botaoDevolver.textContent = "Devolver";
+
+                        botaoDevolver.addEventListener("click", () => {
+
+                            devolverLocacao(locacao.id);
+
+                        });
+
+                        colunaAcoes.appendChild(botaoDevolver);
+
+                    } else {
+
+                        colunaAcoes.textContent = "Finalizada";
+                    }
+
+                    linha.appendChild(colunaAcoes);
+
+                    listaLocacoes.appendChild(linha);
+                });
+
+                document.getElementById("totalRegistros").textContent =
+                    `Mostrando ${locacoes.length} registro(s).`;
+
+            } catch (erro) {
+
+                listaLocacoes.innerHTML = "";
+
+                mostrarMensagem(
+                    "Erro ao carregar locações: " + erro.message,
+                    true
+                );
+            }
+        }
+
+
+        // ==========================================
+        // ADICIONAR COLUNA NA TABELA
+        // ==========================================
+
+        function adicionarColuna(linha, valor) {
+
+            const coluna = document.createElement("td");
+
+            coluna.textContent = valor ?? "";
+
+            linha.appendChild(coluna);
+        }
+
+
+        // ==========================================
+        // FORMATAR DATA
+        // ==========================================
+
+        function formatarData(data) {
+
+            if (!data) return "-";
+
+            const apenasData = data.substring(0, 10);
+
+            const partes = apenasData.split("-");
+
+            if (partes.length !== 3) return data;
+
+            return `${partes[2]}/${partes[1]}/${partes[0]}`;
+        }
+
+
+        // ==========================================
+        // REGISTRAR DEVOLUÇÃO
+        // ==========================================
+
+        async function devolverLocacao(id) {
+
+            const confirmar = confirm(
+                "Deseja realmente registrar a devolução desta locação?"
+            );
+
+            if (!confirmar) return;
+
+            try {
+
+                const resposta = await fetch(
+                    `${API}/locacoes/${id}/devolver`,
+                    {
+                        method: "POST"
+                    }
+                );
+
+                await verificarResposta(resposta);
+
+                mostrarMensagem(
+                    "Devolução realizada com sucesso!"
+                );
+
+                await carregarLocacoes();
+                await carregarFerramentas();
+
+            } catch (erro) {
+
+                mostrarMensagem(
+                    "Erro ao registrar devolução: " + erro.message,
+                    true
+                );
+            }
+        }
+
+
+        // ==========================================
+        // PESQUISAR LOCAÇÕES
+        // ==========================================
+
+        document.getElementById("botaoFiltrar").addEventListener(
+            "click",
+            carregarLocacoes
+        );
+
+        campoBusca.addEventListener("keydown", function(evento) {
+
+            if (evento.key === "Enter") {
+
+                evento.preventDefault();
+
+                carregarLocacoes();
+            }
+        });
+
+
+        // ==========================================
+        // INICIAR PÁGINA
+        // ==========================================
+
+        async function iniciarPagina() {
+
+            try {
+
+                await carregarUsuarios();
+
+                await carregarFerramentas();
+
+                await carregarLocacoes();
+
+            } catch (erro) {
+
+                mostrarMensagem(
+                    "Erro ao iniciar a página: " + erro.message,
+                    true
+                );
+            }
+        }
+
+        iniciarPagina();
+
+    </script>
+
+</body>
+
+</html>

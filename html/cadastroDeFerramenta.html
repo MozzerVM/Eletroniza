@@ -5,11 +5,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="css/cadastroferrmamentas.css">
+    <link rel="stylesheet" href="../css/cadastroferrmamentas.css">
+     <link rel="stylesheet" href="../css/tema.css">
     <title>EletroNiza - Cadastro de Ferramentas</title>
 </head>
 
 <body>
+
+    <script>
+    (function () {
+        try {
+            const configuracoes = JSON.parse(
+                localStorage.getItem("eletroNizaConfiguracoes") || "{}"
+            );
+
+            const tema = configuracoes.tema || "roxo";
+
+            if (tema === "escuro" || tema === "claro") {
+                document.body.setAttribute("data-tema", tema);
+            }
+        } catch (erro) {
+            console.error("Erro ao carregar tema:", erro);
+        }
+    })();
+</script>
 
     <!-- MENU LATERAL -->
     <aside>
@@ -19,15 +38,15 @@
 
         <nav>
             <ul>
-                <li><a href="#">Painel Inicial</a></li>
-                <li><a href="#">Armários</a></li>
-                <li><a href="#">Ferramentas</a></li>
-                <li><a href="#">Locação</a></li>
-                <li><a href="#">Devolução</a></li>
-                <li><a href="#">Histórico</a></li>
-                <li><a href="#">Relatórios</a></li>
-                <li><a href="#">Usuários</a></li>
-                <li><a href="#">Configurações</a></li>
+                <li><a href="painelinicio.html">Painel Inicial</a></li>
+                <li><a href="cadastroDeArmario.html">Armários</a></li>
+                <li><a href="cadastroDeFerramenta.html">Ferramentas</a></li>
+                <li><a href="locacao.html">Locação</a></li>
+                <li><a href="devolução de ferramentas.html">Devolução</a></li>
+                <li><a href="historicoDeMovimento.html">Histórico</a></li>
+                <li><a href="relatorios.html">Relatórios</a></li>
+                <li><a href="gerenciamentoDeUsuario.html">Usuários</a></li>
+                <li><a href="configuracoes.html">Configurações</a></li>
             </ul>
         </nav>
 
@@ -62,15 +81,23 @@
         <!-- NOVA FERRAMENTA -->
         <section>
 
-            <h2>Nova Ferramenta</h2>
+            <h2 id="tituloFormulario">Nova Ferramenta</h2>
 
-            <form action="#" method="post">
+            <form id="formFerramenta">
+
+                <input type="hidden" id="ferramentaId">
 
                 <div>
                     <label for="nome">Nome da Ferramenta *</label>
 
-                    <input type="text" id="nome" name="nome"
-                           placeholder="Ex: Chave de Fenda" required>
+                    <input
+                        type="text"
+                        id="nome"
+                        name="nome"
+                        placeholder="Ex: Chave de Fenda"
+                        maxlength="100"
+                        required
+                    >
                 </div>
 
                 <div>
@@ -78,42 +105,62 @@
 
                     <select id="categoria" name="categoria" required>
                         <option value="">Selecione uma categoria</option>
-                        <option value="manual">Manual</option>
-                        <option value="eletrica">Elétrica</option>
-                        <option value="medicao">Medição</option>
+                        <option value="Manual">Manual</option>
+                        <option value="Elétrica">Elétrica</option>
+                        <option value="Medição">Medição</option>
                     </select>
                 </div>
 
                 <div>
                     <label for="quantidade">Quantidade Inicial *</label>
 
-                    <input type="number" id="quantidade"
-                           name="quantidade" min="1" value="1" required>
+                    <input
+                        type="number"
+                        id="quantidade"
+                        name="quantidade"
+                        min="0"
+                        value="1"
+                        required
+                    >
                 </div>
 
                 <div>
                     <label for="armario">Armário Padrão</label>
 
                     <select id="armario" name="armario">
-                        <option value="">Selecione um armário</option>
-                        <option value="A1">Armário A1</option>
-                        <option value="B1">Armário B1</option>
-                        <option value="C1">Armário C1</option>
+                        <option value="">Sem armário</option>
                     </select>
                 </div>
 
                 <div>
                     <label for="descricao">Descrição (opcional)</label>
 
-                    <textarea id="descricao" name="descricao"
-                              placeholder="Descrição da ferramenta..."></textarea>
+                    <textarea
+                        id="descricao"
+                        name="descricao"
+                        placeholder="Descrição da ferramenta..."
+                    ></textarea>
                 </div>
 
-                <button type="submit">Cadastrar</button>
+                <button type="submit" id="botaoCadastrar">
+                    Cadastrar
+                </button>
 
-                <button type="reset">Limpar</button>
+                <button type="reset">
+                    Limpar
+                </button>
+
+                <button
+                    type="button"
+                    id="botaoCancelar"
+                    hidden
+                >
+                    Cancelar edição
+                </button>
 
             </form>
+
+            <p id="mensagem"></p>
 
         </section>
 
@@ -124,10 +171,15 @@
             <h2>Lista de Ferramentas</h2>
 
             <div>
-                <input type="search"
-                       placeholder="Pesquisar por nome...">
+                <input
+                    type="search"
+                    id="campoBusca"
+                    placeholder="Pesquisar por nome ou categoria..."
+                >
 
-                <button type="button">Filtrar</button>
+                <button type="button" id="botaoFiltrar">
+                    Filtrar
+                </button>
             </div>
 
             <table border="1">
@@ -144,88 +196,505 @@
                     </tr>
                 </thead>
 
-                <tbody>
+                <tbody id="listaFerramentas">
 
                     <tr>
-                        <td>1</td>
-                        <td>Chave de Fenda</td>
-                        <td>Manual</td>
-                        <td>10</td>
-                        <td>Armário A1</td>
-                        <td>Disponível</td>
-                        <td>
-                            <button type="button">Editar</button>
-                            <button type="button">Excluir</button>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>2</td>
-                        <td>Alicate Universal</td>
-                        <td>Manual</td>
-                        <td>8</td>
-                        <td>Armário A1</td>
-                        <td>Disponível</td>
-                        <td>
-                            <button type="button">Editar</button>
-                            <button type="button">Excluir</button>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>3</td>
-                        <td>Parafusadeira</td>
-                        <td>Elétrica</td>
-                        <td>2</td>
-                        <td>Armário B1</td>
-                        <td>Disponível</td>
-                        <td>
-                            <button type="button">Editar</button>
-                            <button type="button">Excluir</button>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>4</td>
-                        <td>Martelo</td>
-                        <td>Manual</td>
-                        <td>6</td>
-                        <td>Armário B1</td>
-                        <td>Disponível</td>
-                        <td>
-                            <button type="button">Editar</button>
-                            <button type="button">Excluir</button>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>5</td>
-                        <td>Trena</td>
-                        <td>Medição</td>
-                        <td>5</td>
-                        <td>Armário C1</td>
-                        <td>Disponível</td>
-                        <td>
-                            <button type="button">Editar</button>
-                            <button type="button">Excluir</button>
-                        </td>
+                        <td colspan="7">Carregando ferramentas...</td>
                     </tr>
 
                 </tbody>
 
             </table>
 
-            <p>Mostrando 1 a 5 de 5 registros</p>
-
-            <div>
-                <button type="button">Anterior</button>
-                <button type="button">1</button>
-                <button type="button">Próximo</button>
-            </div>
+            <p id="totalRegistros">Carregando registros...</p>
 
         </section>
 
     </main>
+
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        // ENDEREÇO DA API
+        const API = "http://127.0.0.1:8000";
+
+
+        // ELEMENTOS DO HTML
+        const formulario = document.getElementById("formFerramenta");
+
+        const campoId = document.getElementById("ferramentaId");
+        const campoNome = document.getElementById("nome");
+        const campoCategoria = document.getElementById("categoria");
+        const campoQuantidade = document.getElementById("quantidade");
+        const campoArmario = document.getElementById("armario");
+        const campoDescricao = document.getElementById("descricao");
+
+        const listaFerramentas = document.getElementById("listaFerramentas");
+        const campoBusca = document.getElementById("campoBusca");
+
+        const mensagem = document.getElementById("mensagem");
+
+        const tituloFormulario = document.getElementById("tituloFormulario");
+        const botaoCadastrar = document.getElementById("botaoCadastrar");
+        const botaoCancelar = document.getElementById("botaoCancelar");
+
+
+        // EXIBIR MENSAGENS
+        function mostrarMensagem(texto, erro = false) {
+
+            mensagem.textContent = texto;
+
+            mensagem.style.color = erro ? "red" : "green";
+
+        }
+
+
+        // TRATAR RESPOSTAS DA API
+        async function verificarResposta(resposta) {
+
+            if (!resposta.ok) {
+
+                let detalhe = "Ocorreu um erro na operação.";
+
+                try {
+
+                    const dados = await resposta.json();
+
+                    detalhe = dados.detail || detalhe;
+
+                } catch (erro) {
+                    // Mantém a mensagem padrão.
+                }
+
+                throw new Error(detalhe);
+
+            }
+
+            if (resposta.status === 204) {
+                return null;
+            }
+
+            return await resposta.json();
+
+        }
+
+
+        // CARREGAR ARMÁRIOS DO BANCO
+        async function carregarArmarios() {
+
+            try {
+
+                const resposta = await fetch(`${API}/armarios`);
+
+                const armarios = await verificarResposta(resposta);
+
+                campoArmario.innerHTML = "";
+
+                const opcaoInicial = document.createElement("option");
+
+                opcaoInicial.value = "";
+                opcaoInicial.textContent = "Sem armário";
+
+                campoArmario.appendChild(opcaoInicial);
+
+
+                armarios.forEach(armario => {
+
+                    // Somente armários ativos podem ser selecionados.
+                    if (armario.status !== "ativo") {
+                        return;
+                    }
+
+                    const opcao = document.createElement("option");
+
+                    opcao.value = armario.id;
+                    opcao.textContent = armario.nome;
+
+                    campoArmario.appendChild(opcao);
+
+                });
+
+            } catch (erro) {
+
+                mostrarMensagem(
+                    "Erro ao carregar armários: " + erro.message,
+                    true
+                );
+
+            }
+
+        }
+
+
+        // CARREGAR FERRAMENTAS DO BANCO
+        async function carregarFerramentas() {
+
+            try {
+
+                const busca = encodeURIComponent(campoBusca.value.trim());
+
+                const resposta = await fetch(
+                    `${API}/ferramentas?busca=${busca}`
+                );
+
+                const ferramentas = await verificarResposta(resposta);
+
+                listaFerramentas.innerHTML = "";
+
+
+                if (ferramentas.length === 0) {
+
+                    const linha = document.createElement("tr");
+
+                    const coluna = document.createElement("td");
+
+                    coluna.colSpan = 7;
+                    coluna.textContent = "Nenhuma ferramenta encontrada.";
+
+                    linha.appendChild(coluna);
+
+                    listaFerramentas.appendChild(linha);
+
+                }
+
+
+                ferramentas.forEach(ferramenta => {
+
+                    const linha = document.createElement("tr");
+
+
+                    // ID
+                    adicionarColuna(linha, ferramenta.id);
+
+                    // NOME
+                    adicionarColuna(linha, ferramenta.nome);
+
+                    // CATEGORIA
+                    adicionarColuna(linha, ferramenta.categoria);
+
+                    // QUANTIDADE
+                    adicionarColuna(
+                        linha,
+                        `${ferramenta.quantidade_disponivel} disponíveis / ${ferramenta.quantidade_total} total`
+                    );
+
+                    // ARMÁRIO
+                    adicionarColuna(
+                        linha,
+                        ferramenta.armario_nome || "Sem armário"
+                    );
+
+                    // STATUS
+                    const status = ferramenta.status === "disponivel"
+                        ? "Disponível"
+                        : "Indisponível";
+
+                    adicionarColuna(linha, status);
+
+
+                    // AÇÕES
+                    const colunaAcoes = document.createElement("td");
+
+                    const botaoEditar = document.createElement("button");
+
+                    botaoEditar.type = "button";
+                    botaoEditar.textContent = "Editar";
+
+                    botaoEditar.addEventListener("click", () => {
+
+                        editarFerramenta(ferramenta);
+
+                    });
+
+
+                    const botaoExcluir = document.createElement("button");
+
+                    botaoExcluir.type = "button";
+                    botaoExcluir.textContent = "Excluir";
+
+                    botaoExcluir.addEventListener("click", () => {
+
+                        excluirFerramenta(ferramenta.id);
+
+                    });
+
+
+                    colunaAcoes.appendChild(botaoEditar);
+                    colunaAcoes.appendChild(botaoExcluir);
+
+                    linha.appendChild(colunaAcoes);
+
+                    listaFerramentas.appendChild(linha);
+
+                });
+
+
+                document.getElementById("totalRegistros").textContent =
+                    `Mostrando ${ferramentas.length} registro(s).`;
+
+            } catch (erro) {
+
+                listaFerramentas.innerHTML = "";
+
+                const linha = document.createElement("tr");
+                const coluna = document.createElement("td");
+
+                coluna.colSpan = 7;
+                coluna.textContent = "Erro ao carregar ferramentas.";
+
+                linha.appendChild(coluna);
+
+                listaFerramentas.appendChild(linha);
+
+                mostrarMensagem(
+                    "Erro ao carregar ferramentas: " + erro.message,
+                    true
+                );
+
+            }
+
+        }
+
+
+        // CRIAR CÉLULAS DA TABELA
+        function adicionarColuna(linha, valor) {
+
+            const coluna = document.createElement("td");
+
+            coluna.textContent = valor ?? "";
+
+            linha.appendChild(coluna);
+
+        }
+
+
+        // CADASTRAR OU EDITAR FERRAMENTA
+        formulario.addEventListener("submit", async function(evento) {
+
+            evento.preventDefault();
+
+            const id = campoId.value;
+
+            const dados = {
+
+                nome: campoNome.value.trim(),
+
+                categoria: campoCategoria.value,
+
+                descricao: campoDescricao.value.trim() || null,
+
+                quantidade_total: Number(campoQuantidade.value),
+
+                armario_id: campoArmario.value
+                    ? Number(campoArmario.value)
+                    : null
+
+            };
+
+
+            try {
+
+                let resposta;
+
+                if (id) {
+
+                    // EDITAR
+                    resposta = await fetch(
+                        `${API}/ferramentas/${id}`,
+                        {
+                            method: "PUT",
+
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+
+                            body: JSON.stringify(dados)
+                        }
+                    );
+
+                } else {
+
+                    // CADASTRAR
+                    resposta = await fetch(
+                        `${API}/ferramentas`,
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+
+                            body: JSON.stringify(dados)
+                        }
+                    );
+
+                }
+
+
+                await verificarResposta(resposta);
+
+
+                if (id) {
+
+                    mostrarMensagem("Ferramenta atualizada com sucesso!");
+
+                } else {
+
+                    mostrarMensagem("Ferramenta cadastrada com sucesso!");
+
+                }
+
+
+                formulario.reset();
+
+                campoId.value = "";
+
+                tituloFormulario.textContent = "Nova Ferramenta";
+
+                botaoCadastrar.textContent = "Cadastrar";
+
+                botaoCancelar.hidden = true;
+
+
+                await carregarFerramentas();
+
+            } catch (erro) {
+
+                mostrarMensagem(
+                    "Erro: " + erro.message,
+                    true
+                );
+
+            }
+
+        });
+
+
+        // EDITAR FERRAMENTA
+        function editarFerramenta(ferramenta) {
+
+            campoId.value = ferramenta.id;
+
+            campoNome.value = ferramenta.nome;
+
+            campoCategoria.value = ferramenta.categoria;
+
+            campoQuantidade.value = ferramenta.quantidade_total;
+
+            campoDescricao.value = ferramenta.descricao || "";
+
+            campoArmario.value = ferramenta.armario_id || "";
+
+
+            tituloFormulario.textContent = "Editar Ferramenta";
+
+            botaoCadastrar.textContent = "Salvar Alterações";
+
+            botaoCancelar.hidden = false;
+
+
+            mostrarMensagem(
+                "Editando ferramenta ID " + ferramenta.id
+            );
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
+        }
+
+
+        // CANCELAR EDIÇÃO
+        botaoCancelar.addEventListener("click", function() {
+
+            formulario.reset();
+
+            campoId.value = "";
+
+            tituloFormulario.textContent = "Nova Ferramenta";
+
+            botaoCadastrar.textContent = "Cadastrar";
+
+            botaoCancelar.hidden = true;
+
+            mostrarMensagem("");
+
+        });
+
+
+        // EXCLUIR FERRAMENTA
+        async function excluirFerramenta(id) {
+
+            const confirmar = confirm(
+                "Tem certeza que deseja excluir esta ferramenta?"
+            );
+
+            if (!confirmar) {
+                return;
+            }
+
+
+            try {
+
+                const resposta = await fetch(
+                    `${API}/ferramentas/${id}`,
+                    {
+                        method: "DELETE"
+                    }
+                );
+
+                await verificarResposta(resposta);
+
+                mostrarMensagem("Ferramenta excluída com sucesso!");
+
+                await carregarFerramentas();
+
+            } catch (erro) {
+
+                mostrarMensagem(
+                    "Erro ao excluir: " + erro.message,
+                    true
+                );
+
+            }
+
+        }
+
+
+        // PESQUISAR FERRAMENTAS
+        document.getElementById("botaoFiltrar").addEventListener(
+            "click",
+            carregarFerramentas
+        );
+
+
+        campoBusca.addEventListener("keydown", function(evento) {
+
+            if (evento.key === "Enter") {
+
+                evento.preventDefault();
+
+                carregarFerramentas();
+
+            }
+
+        });
+
+
+        // INICIAR A PÁGINA
+        async function iniciarPagina() {
+
+            await carregarArmarios();
+
+            await carregarFerramentas();
+
+        }
+
+        iniciarPagina();
+
+    </script>
 
 </body>
 </html>

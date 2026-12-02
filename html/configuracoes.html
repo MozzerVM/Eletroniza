@@ -5,11 +5,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="css/configuracoes.css">
+    <link rel="stylesheet" href="../css/configuracoes.css">
+     <link rel="stylesheet" href="../css/tema.css">
     <title>EletroNiza - Configurações</title>
 </head>
 
 <body>
+
+    <script>
+    (function () {
+        try {
+            const configuracoes = JSON.parse(
+                localStorage.getItem("eletroNizaConfiguracoes") || "{}"
+            );
+
+            const tema = configuracoes.tema || "roxo";
+
+            if (tema === "escuro" || tema === "claro") {
+                document.body.setAttribute("data-tema", tema);
+            }
+        } catch (erro) {
+            console.error("Erro ao carregar tema:", erro);
+        }
+    })();
+</script>
 
     <!-- MENU LATERAL -->
     <aside>
@@ -19,15 +38,15 @@
 
         <nav>
             <ul>
-                <li><a href="#">Painel Inicial</a></li>
-                <li><a href="#">Armários</a></li>
-                <li><a href="#">Ferramentas</a></li>
-                <li><a href="#">Locação</a></li>
-                <li><a href="#">Devolução</a></li>
-                <li><a href="#">Histórico</a></li>
-                <li><a href="#">Relatórios</a></li>
-                <li><a href="#">Usuários</a></li>
-                <li><a href="#">Configurações</a></li>
+                <li><a href="painelinicio.html">Painel Inicial</a></li>
+                <li><a href="cadastroDeArmario.html">Armários</a></li>
+                <li><a href="cadastroDeFerramenta.html">Ferramentas</a></li>
+                <li><a href="locacao.html">Locação</a></li>
+                <li><a href="devolução de ferramentas.html">Devolução</a></li>
+                <li><a href="historicoDeMovimento.html">Histórico</a></li>
+                <li><a href="relatorios.html">Relatórios</a></li>
+                <li><a href="gerenciamentoDeUsuario.html">Usuários</a></li>
+                <li><a href="configuracoes.html">Configurações</a></li>
             </ul>
         </nav>
 
@@ -255,6 +274,6 @@
         </section>
 
     </main>
-
+<script src="../js/configuracao.js"></script>
 </body>
 </html>

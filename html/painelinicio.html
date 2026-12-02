@@ -1,37 +1,67 @@
-
+```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="css/painleinicio.css">
+
+    <link rel="stylesheet" href="../css/painleinicio.css">
+    <link rel="stylesheet" href="../css/tema.css">
+
     <title>EletroNiza - Painel Inicial</title>
 </head>
 
 <body>
+
+    <!-- CARREGAR TEMA E CONFIGURAÇÕES -->
+    <script>
+        (function () {
+            try {
+                const configuracoes = JSON.parse(
+                    localStorage.getItem("eletroNizaConfiguracoes") || "{}"
+                );
+
+                const tema = configuracoes.tema || "roxo";
+                const exibirGraficos = configuracoes.graficos !== false;
+
+                if (tema === "escuro" || tema === "claro") {
+                    document.body.setAttribute("data-tema", tema);
+                }
+
+                document.body.setAttribute(
+                    "data-exibir-graficos",
+                    exibirGraficos ? "sim" : "nao"
+                );
+
+            } catch (erro) {
+                console.error("Erro ao carregar configurações:", erro);
+            }
+        })();
+    </script>
 
     <!-- MENU LATERAL -->
     <aside>
 
         <h1>EletroNiza</h1>
 
+        <p>Gestão Inteligente de Laboratórios e Oficinas</p>
+
         <nav>
             <ul>
-                <li><a href="#">Painel Inicial</a></li>
-                <li><a href="#">Armários</a></li>
-                <li><a href="#">Ferramentas</a></li>
-                <li><a href="#">Locações</a></li>
-                <li><a href="#">Devoluções</a></li>
-                <li><a href="#">Relatórios</a></li>
-                <li><a href="#">Usuários</a></li>
-                <li><a href="#">Configurações</a></li>
-                <li><a href="#">Sair</a></li>
+                <li><a href="painelinicio.html" class="ativo">Painel Inicial</a></li>
+                <li><a href="cadastroDeArmario.html">Armários</a></li>
+                <li><a href="cadastroDeFerramenta.html">Ferramentas</a></li>
+                <li><a href="locacao.html">Locação</a></li>
+                <li><a href="devolução de ferramentas.html">Devolução</a></li>
+                <li><a href="historicoDeMovimento.html">Histórico</a></li>
+                <li><a href="relatorios.html">Relatórios</a></li>
+                <li><a href="gerenciamentoDeUsuario.html">Usuários</a></li>
+                <li><a href="configuracoes.html">Configurações</a></li>
             </ul>
         </nav>
 
     </aside>
-
 
     <!-- CONTEÚDO PRINCIPAL -->
     <main>
@@ -50,153 +80,385 @@
 
         </header>
 
+        <!-- TÍTULO -->
+        <section class="titulo-painel">
 
-        <!-- PAINEL INICIAL -->
-        <section>
+            <div>
+                <h1>Painel Inicial</h1>
 
-            <h1>Painel Inicial</h1>
-            <p>Visão geral do sistema de gerenciamento de armários e ferramentas.</p>
+                <p>
+                    Visão geral do sistema de gerenciamento de armários e ferramentas.
+                </p>
+            </div>
 
-            <p>26 de Abril de 2026 | 14:37</p>
+            <p id="data-atual">Carregando data...</p>
 
         </section>
 
-
         <!-- INDICADORES -->
-        <section>
+        <section class="indicadores-painel">
 
-            <article>
-                <h2>12</h2>
+            <article class="card-painel">
+                <h2 id="total-armarios">0</h2>
                 <p>Armários Cadastrados</p>
             </article>
 
-            <article>
-                <h2>248</h2>
+            <article class="card-painel">
+                <h2 id="ferramentas-disponiveis">0</h2>
                 <p>Ferramentas Disponíveis</p>
             </article>
 
-            <article>
-                <h2>37</h2>
-                <p>Ferramentas Locadas</p>
+            <article class="card-painel">
+                <h2 id="locacoes-ativas">0</h2>
+                <p>Locações Ativas</p>
             </article>
 
-            <article>
-                <h2>5</h2>
-                <p>Devoluções Pendentes</p>
+            <article class="card-painel">
+                <h2 id="locacoes-atrasadas">0</h2>
+                <p>Devoluções Atrasadas</p>
             </article>
 
         </section>
 
+        <!-- RESUMO DO SISTEMA -->
+        <section class="resumo-painel">
 
-        <!-- RESUMO DE MOVIMENTAÇÕES -->
-        <section>
+            <h2>Resumo do Sistema</h2>
 
-            <h2>Resumo de Movimentações</h2>
+            <div class="resumo-painel-grid">
 
-            <label for="periodo">Período:</label>
+                <p>
+                    Tipos de ferramentas:
+                    <strong id="total-tipos-ferramentas">0</strong>
+                </p>
 
-            <select id="periodo">
-                <option>Últimos 30 dias</option>
-                <option>Últimos 7 dias</option>
-                <option>Últimos 90 dias</option>
-            </select>
+                <p>
+                    Total de ferramentas:
+                    <strong id="quantidade-total">0</strong>
+                </p>
 
-            <div>
-                <p>Retiradas</p>
-                <p>Devoluções</p>
-            </div>
+                <p>
+                    Usuários cadastrados:
+                    <strong id="total-usuarios">0</strong>
+                </p>
 
-            <div>
-                <p>Gráfico de movimentações</p>
+                <p>
+                    Total de locações:
+                    <strong id="total-locacoes">0</strong>
+                </p>
+
+                <p>
+                    Locações concluídas:
+                    <strong id="locacoes-concluidas">0</strong>
+                </p>
+
             </div>
 
         </section>
-
 
         <!-- AÇÕES RÁPIDAS -->
-        <section>
+        <section class="acoes-painel">
 
             <h2>Ações Rápidas</h2>
 
-            <button type="button">Cadastrar Armário</button>
+            <div class="botoes-painel">
 
-            <button type="button">Cadastrar Ferramenta</button>
+                <a href="cadastroDeArmario.html">Cadastrar Armário</a>
 
-            <button type="button">Registrar Locação</button>
+                <a href="cadastroDeFerramenta.html">Cadastrar Ferramenta</a>
 
-            <button type="button">Registrar Devolução</button>
+                <a href="locacao.html">Registrar Locação</a>
+
+                <a href="devolução de ferramentas.html">Registrar Devolução</a>
+
+            </div>
 
         </section>
-
 
         <!-- ATIVIDADES RECENTES -->
-        <section>
+        <section class="atividades-painel">
 
-            <h2>Atividades Recentes</h2>
+            <div class="titulo-atividades">
 
-            <a href="#">Ver todas</a>
+                <h2>Atividades Recentes</h2>
 
-            <table border="1">
+                <a href="historicoDeMovimento.html">Ver todas</a>
 
-                <thead>
-                    <tr>
-                        <th>Data e Hora</th>
-                        <th>Usuário</th>
-                        <th>Ação</th>
-                        <th>Item</th>
-                        <th>Detalhes</th>
-                    </tr>
-                </thead>
+            </div>
 
-                <tbody>
+            <div class="tabela-responsiva">
 
-                    <tr>
-                        <td>26/04/2026 - 14:20</td>
-                        <td>Aluno123</td>
-                        <td>Locação</td>
-                        <td>Parafusadeira</td>
-                        <td>Qtd: 1 | Prev. devolução: 29/04</td>
-                    </tr>
+                <table>
 
-                    <tr>
-                        <td>26/04/2026 - 13:50</td>
-                        <td>Prof. Silva</td>
-                        <td>Devolução</td>
-                        <td>Chave de Fenda</td>
-                        <td>Em boas condições</td>
-                    </tr>
+                    <thead>
+                        <tr>
+                            <th>Data e Hora</th>
+                            <th>Usuário</th>
+                            <th>Ferramenta</th>
+                            <th>Quantidade</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
 
-                    <tr>
-                        <td>26/04/2026 - 13:10</td>
-                        <td>Aluno456</td>
-                        <td>Locação</td>
-                        <td>Multímetro</td>
-                        <td>Qtd: 1 | Prev. devolução: 28/04</td>
-                    </tr>
+                    <tbody id="tabela-atividades">
 
-                </tbody>
+                        <tr>
+                            <td colspan="5">Carregando atividades...</td>
+                        </tr>
 
-            </table>
+                    </tbody>
+
+                </table>
+
+            </div>
 
         </section>
 
-
         <!-- ALERTAS -->
-        <section>
+        <section class="alertas-painel">
 
-            <h2>Alertas</h2>
+            <h2>Alertas do Sistema</h2>
 
-            <ul>
-                <li>5 ferramentas com devolução pendente (verificar prazo).</li>
-
-                <li>Estoque baixo: Alicate Universal (2 un.).</li>
-
-                <li>Armário A03 em manutenção.</li>
+            <ul id="lista-alertas">
+                <li>Carregando alertas...</li>
             </ul>
 
         </section>
 
+        <!-- MENSAGEM DE ERRO -->
+        <p id="mensagem-erro"></p>
+
     </main>
+
+    <script>
+
+        const API_URL = "http://127.0.0.1:8000";
+
+        // CONFIGURAÇÕES DO SISTEMA
+        function obterConfiguracoes() {
+
+            try {
+                return JSON.parse(
+                    localStorage.getItem("eletroNizaConfiguracoes") || "{}"
+                );
+
+            } catch (erro) {
+                console.error("Erro ao ler configurações:", erro);
+                return {};
+            }
+
+        }
+
+        // APLICAR CONFIGURAÇÕES DO PAINEL
+        function aplicarConfiguracoesPainel() {
+
+            const configuracoes = obterConfiguracoes();
+
+            const exibirGraficos = configuracoes.graficos !== false;
+
+            document.body.setAttribute(
+                "data-exibir-graficos",
+                exibirGraficos ? "sim" : "nao"
+            );
+
+        }
+
+        // DATA E HORÁRIO
+        function atualizarData() {
+
+            const agora = new Date();
+
+            document.getElementById("data-atual").textContent =
+                agora.toLocaleString("pt-BR", {
+                    dateStyle: "long",
+                    timeStyle: "short"
+                });
+
+        }
+
+        // FORMATAR DATA
+        function formatarData(data) {
+
+            if (!data) return "-";
+
+            const valor = new Date(data);
+
+            if (Number.isNaN(valor.getTime())) return "-";
+
+            return valor.toLocaleString("pt-BR");
+
+        }
+
+        // FORMATAR STATUS
+        function formatarStatus(status) {
+
+            const nomes = {
+                ativa: "Ativa",
+                atrasada: "Atrasada",
+                concluida: "Concluída"
+            };
+
+            return nomes[status] || status;
+
+        }
+
+        // CARREGAR PAINEL
+        async function carregarPainel() {
+
+            const mensagemErro =
+                document.getElementById("mensagem-erro");
+
+            try {
+
+                const resposta = await fetch(`${API_URL}/relatorios`);
+
+                if (!resposta.ok) {
+                    throw new Error("Erro ao buscar os dados.");
+                }
+
+                const dados = await resposta.json();
+                const resumo = dados.resumo;
+
+                // INDICADORES
+                document.getElementById("total-armarios").textContent =
+                    resumo.total_armarios;
+
+                document.getElementById("ferramentas-disponiveis").textContent =
+                    resumo.quantidade_disponivel;
+
+                document.getElementById("locacoes-ativas").textContent =
+                    resumo.locacoes_ativas;
+
+                document.getElementById("locacoes-atrasadas").textContent =
+                    resumo.locacoes_atrasadas;
+
+                // RESUMO
+                document.getElementById("total-tipos-ferramentas").textContent =
+                    resumo.total_ferramentas;
+
+                document.getElementById("quantidade-total").textContent =
+                    resumo.quantidade_total_ferramentas;
+
+                document.getElementById("total-usuarios").textContent =
+                    resumo.total_usuarios;
+
+                document.getElementById("total-locacoes").textContent =
+                    resumo.total_locacoes;
+
+                document.getElementById("locacoes-concluidas").textContent =
+                    resumo.locacoes_concluidas;
+
+                // ATIVIDADES RECENTES
+                const tabela =
+                    document.getElementById("tabela-atividades");
+
+                tabela.replaceChildren();
+
+                if (!dados.historico || dados.historico.length === 0) {
+
+                    const linha = document.createElement("tr");
+                    const celula = document.createElement("td");
+
+                    celula.colSpan = 5;
+
+                    celula.textContent =
+                        "Nenhuma atividade registrada.";
+
+                    linha.appendChild(celula);
+                    tabela.appendChild(linha);
+
+                } else {
+
+                    dados.historico.slice(0, 5).forEach(item => {
+
+                        const linha = document.createElement("tr");
+
+                        const valores = [
+                            formatarData(item.data_locacao),
+                            item.usuario_nome,
+                            item.ferramenta_nome,
+                            item.quantidade,
+                            formatarStatus(item.status)
+                        ];
+
+                        valores.forEach(valor => {
+
+                            const celula = document.createElement("td");
+
+                            celula.textContent = valor ?? "-";
+
+                            linha.appendChild(celula);
+
+                        });
+
+                        tabela.appendChild(linha);
+
+                    });
+
+                }
+
+                // ALERTAS
+                const listaAlertas =
+                    document.getElementById("lista-alertas");
+
+                listaAlertas.replaceChildren();
+
+                if (resumo.locacoes_atrasadas > 0) {
+
+                    const alerta = document.createElement("li");
+
+                    alerta.textContent =
+                        `${resumo.locacoes_atrasadas} locação(ões) atrasada(s). Verifique as devoluções pendentes.`;
+
+                    listaAlertas.appendChild(alerta);
+
+                }
+
+                if (resumo.locacoes_ativas > 0) {
+
+                    const alerta = document.createElement("li");
+
+                    alerta.textContent =
+                        `${resumo.locacoes_ativas} locação(ões) ainda estão em andamento.`;
+
+                    listaAlertas.appendChild(alerta);
+
+                }
+
+                if (listaAlertas.children.length === 0) {
+
+                    const alerta = document.createElement("li");
+
+                    alerta.textContent =
+                        "Nenhum alerta no momento. Tudo em dia!";
+
+                    listaAlertas.appendChild(alerta);
+
+                }
+
+            } catch (erro) {
+
+                console.error("Erro:", erro);
+
+                mensagemErro.textContent =
+                    "Não foi possível carregar o painel. Verifique se a API está funcionando.";
+
+            }
+
+        }
+
+        // INICIALIZAÇÃO
+        aplicarConfiguracoesPainel();
+
+        atualizarData();
+
+        carregarPainel();
+
+        // ATUALIZAR DATA A CADA MINUTO
+        setInterval(atualizarData, 60000);
+
+    </script>
 
 </body>
 </html>
+```

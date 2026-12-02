@@ -5,32 +5,49 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="css/cadastroDeArmario.css">
+    <link rel="stylesheet" href="../css/cadastroDeArmario.css">
+     <link rel="stylesheet" href="../css/tema.css">
     <title>EletroNiza - Cadastro de Armários</title>
 </head>
 
 <body>
 
+    <script>
+    (function () {
+        try {
+            const configuracoes = JSON.parse(
+                localStorage.getItem("eletroNizaConfiguracoes") || "{}"
+            );
+
+            const tema = configuracoes.tema || "roxo";
+
+            if (tema === "escuro" || tema === "claro") {
+                document.body.setAttribute("data-tema", tema);
+            }
+        } catch (erro) {
+            console.error("Erro ao carregar tema:", erro);
+        }
+    })();
+</script>
+
     <!-- MENU LATERAL -->
     <aside>
-
         <h1>EletroNiza</h1>
         <p>Controle Inteligente de Ferramentas</p>
 
         <nav>
             <ul>
-                <li><a href="#">Painel Inicial</a></li>
-                <li><a href="#">Armários</a></li>
-                <li><a href="#">Ferramentas</a></li>
-                <li><a href="#">Locações</a></li>
-                <li><a href="#">Devoluções</a></li>
-                <li><a href="#">Relatórios</a></li>
-                <li><a href="#">Usuários</a></li>
-                <li><a href="#">Configurações</a></li>
-                <li><a href="#">Sair</a></li>
+                <li><a href="painelinicio.html">Painel Inicial</a></li>
+                <li><a href="cadastroDeArmario.html">Armários</a></li>
+                <li><a href="cadastroDeFerramenta.html">Ferramentas</a></li>
+                <li><a href="locacao.html">Locação</a></li>
+                <li><a href="devolução de ferramentas.html">Devolução</a></li>
+                <li><a href="historicoDeMovimento.html">Histórico</a></li>
+                <li><a href="relatorios.html">Relatórios</a></li>
+                <li><a href="gerenciamentoDeUsuario.html">Usuários</a></li>
+                <li><a href="configuracoes.html">Configurações</a></li>
             </ul>
         </nav>
-
     </aside>
 
 
@@ -51,21 +68,31 @@
             <h1>Cadastro de Armários</h1>
             <p>Gerencie os armários disponíveis no sistema</p>
 
-            <button type="button">+ Novo Armário</button>
+            <button type="button" id="btnNovoArmario">
+                + Novo Armário
+            </button>
         </section>
 
 
         <!-- INFORMAÇÕES DO ARMÁRIO -->
-        <section>
+        <section id="secaoFormulario">
 
-            <h2>Informações do Armário</h2>
+            <h2 id="tituloFormulario">Informações do Armário</h2>
 
-            <form action="#" method="post">
+            <form id="formArmario">
+
+                <input type="hidden" id="armarioId">
 
                 <div>
-                    <label for="numero">Número do Armário *</label>
-                    <input type="text" id="numero" name="numero"
-                           placeholder="Ex: A-01" required>
+                    <label for="nome">Número do Armário *</label>
+                    <input
+                        type="text"
+                        id="nome"
+                        name="nome"
+                        placeholder="Ex: A-01"
+                        maxlength="100"
+                        required
+                    >
                 </div>
 
                 <div>
@@ -73,23 +100,60 @@
 
                     <select id="localizacao" name="localizacao" required>
                         <option value="">Selecione uma localização</option>
-                        <option value="laboratorio">Laboratório de Eletrotécnica</option>
-                        <option value="oficina">Oficina Mecânica</option>
-                        <option value="projetos">Sala de Projetos</option>
+                        <option value="Laboratório de Eletrotécnica">
+                            Laboratório de Eletrotécnica
+                        </option>
+                        <option value="Oficina Mecânica">
+                            Oficina Mecânica
+                        </option>
+                        <option value="Sala de Projetos">
+                            Sala de Projetos
+                        </option>
                     </select>
+                </div>
+
+                <div>
+                    <label for="capacidade">Capacidade de ferramentas *</label>
+                    <input
+                        type="number"
+                        id="capacidade"
+                        name="capacidade"
+                        min="1"
+                        placeholder="Ex: 30"
+                        required
+                    >
                 </div>
 
                 <div>
                     <label for="descricao">Descrição (opcional)</label>
 
-                    <textarea id="descricao" name="descricao"
-                              placeholder="Descreva o armário"></textarea>
+                    <textarea
+                        id="descricao"
+                        name="descricao"
+                        placeholder="Descreva o armário"
+                    ></textarea>
                 </div>
 
-                <button type="submit">Salvar</button>
-                <button type="reset">Limpar</button>
+                <div>
+                    <label for="status">Status *</label>
+
+                    <select id="status" name="status" required>
+                        <option value="ativo">Ativo</option>
+                        <option value="inativo">Inativo</option>
+                    </select>
+                </div>
+
+                <button type="submit" id="btnSalvar">
+                    Salvar
+                </button>
+
+                <button type="reset" id="btnLimpar">
+                    Limpar
+                </button>
 
             </form>
+
+            <p id="mensagemFormulario" role="status"></p>
 
         </section>
 
@@ -100,9 +164,22 @@
             <h2>Armários Cadastrados</h2>
 
             <div>
-                <input type="search" placeholder="Buscar por número ou localização...">
-                <button type="button">Pesquisar</button>
+                <input
+                    type="search"
+                    id="campoBusca"
+                    placeholder="Buscar por número ou localização..."
+                >
+
+                <button type="button" id="btnPesquisar">
+                    Pesquisar
+                </button>
+
+                <button type="button" id="btnLimparBusca">
+                    Limpar busca
+                </button>
             </div>
+
+            <p id="mensagemLista" role="status"></p>
 
             <table border="1">
 
@@ -110,87 +187,505 @@
                     <tr>
                         <th>Número</th>
                         <th>Localização</th>
+                        <th>Capacidade</th>
                         <th>Descrição</th>
                         <th>Status</th>
                         <th>Ações</th>
                     </tr>
                 </thead>
 
-                <tbody>
-
+                <tbody id="listaArmarios">
                     <tr>
-                        <td>A-01</td>
-                        <td>Laboratório de Eletrotécnica</td>
-                        <td>Armário principal</td>
-                        <td>Ativo</td>
-                        <td>
-                            <button type="button">Editar</button>
-                            <button type="button">Excluir</button>
-                        </td>
+                        <td colspan="6">Carregando armários...</td>
                     </tr>
-
-                    <tr>
-                        <td>A-02</td>
-                        <td>Oficina Mecânica</td>
-                        <td>Ferramentas gerais</td>
-                        <td>Ativo</td>
-                        <td>
-                            <button type="button">Editar</button>
-                            <button type="button">Excluir</button>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>A-03</td>
-                        <td>Sala de Projetos</td>
-                        <td>Equipamentos diversos</td>
-                        <td>Ativo</td>
-                        <td>
-                            <button type="button">Editar</button>
-                            <button type="button">Excluir</button>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>A-04</td>
-                        <td>Laboratório de Eletrotécnica</td>
-                        <td>Componentes e Ferramentas</td>
-                        <td>Em Manutenção</td>
-                        <td>
-                            <button type="button">Editar</button>
-                            <button type="button">Excluir</button>
-                        </td>
-                    </tr>
-
                 </tbody>
 
             </table>
 
-            <p>Total: 4 armários</p>
-
-            <div>
-                <button type="button">Anterior</button>
-                <button type="button">1</button>
-                <button type="button">2</button>
-                <button type="button">Próximo</button>
-            </div>
+            <p id="totalArmarios">Total: 0 armários</p>
 
         </section>
 
 
         <!-- INFORMAÇÃO -->
         <section>
-
             <h2>Informação</h2>
 
             <p>
                 Mantenha os dados atualizados para um controle
                 eficiente das ferramentas.
             </p>
-
         </section>
 
     </main>
+
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        // ==========================================
+        // CONFIGURAÇÃO DA API
+        // ==========================================
+
+        const API_URL = "http://127.0.0.1:8000";
+
+
+        // ==========================================
+        // ELEMENTOS DA PÁGINA
+        // ==========================================
+
+        const form = document.getElementById("formArmario");
+        const lista = document.getElementById("listaArmarios");
+
+        const campoBusca = document.getElementById("campoBusca");
+        const mensagemFormulario = document.getElementById("mensagemFormulario");
+        const mensagemLista = document.getElementById("mensagemLista");
+
+        const totalArmarios = document.getElementById("totalArmarios");
+
+        const campoId = document.getElementById("armarioId");
+        const campoNome = document.getElementById("nome");
+        const campoLocalizacao = document.getElementById("localizacao");
+        const campoCapacidade = document.getElementById("capacidade");
+        const campoDescricao = document.getElementById("descricao");
+        const campoStatus = document.getElementById("status");
+
+
+        // ==========================================
+        // CARREGAR ARMÁRIOS
+        // ==========================================
+
+        async function carregarArmarios(busca = "") {
+
+            lista.innerHTML = `
+                <tr>
+                    <td colspan="6">Carregando armários...</td>
+                </tr>
+            `;
+
+            mensagemLista.textContent = "";
+
+            try {
+
+                const resposta = await fetch(
+                    `${API_URL}/armarios?busca=${encodeURIComponent(busca)}`
+                );
+
+                if (!resposta.ok) {
+                    throw new Error("Não foi possível carregar os armários.");
+                }
+
+                const armarios = await resposta.json();
+
+                lista.innerHTML = "";
+
+                if (armarios.length === 0) {
+
+                    lista.innerHTML = `
+                        <tr>
+                            <td colspan="6">
+                                Nenhum armário encontrado.
+                            </td>
+                        </tr>
+                    `;
+
+                } else {
+
+                    armarios.forEach(armario => {
+
+                        const linha = document.createElement("tr");
+
+                        const nome = document.createElement("td");
+                        nome.textContent = armario.nome;
+
+                        const localizacao = document.createElement("td");
+                        localizacao.textContent = armario.localizacao || "-";
+
+                        const capacidade = document.createElement("td");
+                        capacidade.textContent = armario.capacidade;
+
+                        const descricao = document.createElement("td");
+                        descricao.textContent = armario.descricao || "-";
+
+                        const status = document.createElement("td");
+                        status.textContent =
+                            armario.status === "ativo" ? "Ativo" : "Inativo";
+
+                        const acoes = document.createElement("td");
+
+                        const btnEditar = document.createElement("button");
+                        btnEditar.type = "button";
+                        btnEditar.textContent = "Editar";
+
+                        btnEditar.addEventListener("click", () => {
+                            editarArmario(armario);
+                        });
+
+                        const btnStatus = document.createElement("button");
+                        btnStatus.type = "button";
+
+                        btnStatus.textContent =
+                            armario.status === "ativo"
+                                ? "Desativar"
+                                : "Ativar";
+
+                        btnStatus.addEventListener("click", () => {
+                            alterarStatus(armario);
+                        });
+
+                        const btnExcluir = document.createElement("button");
+                        btnExcluir.type = "button";
+                        btnExcluir.textContent = "Excluir";
+
+                        btnExcluir.addEventListener("click", () => {
+                            excluirArmario(armario.id);
+                        });
+
+                        acoes.appendChild(btnEditar);
+                        acoes.appendChild(btnStatus);
+                        acoes.appendChild(btnExcluir);
+
+                        linha.appendChild(nome);
+                        linha.appendChild(localizacao);
+                        linha.appendChild(capacidade);
+                        linha.appendChild(descricao);
+                        linha.appendChild(status);
+                        linha.appendChild(acoes);
+
+                        lista.appendChild(linha);
+
+                    });
+
+                }
+
+                totalArmarios.textContent =
+                    `Total: ${armarios.length} armário(s)`;
+
+            } catch (erro) {
+
+                console.error(erro);
+
+                lista.innerHTML = `
+                    <tr>
+                        <td colspan="6">
+                            Erro ao carregar os armários.
+                        </td>
+                    </tr>
+                `;
+
+                mensagemLista.textContent =
+                    "Verifique se o servidor da API está funcionando.";
+
+            }
+
+        }
+
+
+        // ==========================================
+        // CADASTRAR OU EDITAR ARMÁRIO
+        // ==========================================
+
+        form.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const id = campoId.value;
+
+            const dados = {
+                nome: campoNome.value.trim(),
+                localizacao: campoLocalizacao.value,
+                capacidade: Number(campoCapacidade.value),
+                descricao: campoDescricao.value.trim() || null,
+                status: campoStatus.value
+            };
+
+            if (!dados.nome || !dados.localizacao || dados.capacidade < 1) {
+
+                mensagemFormulario.textContent =
+                    "Preencha todos os campos obrigatórios corretamente.";
+
+                return;
+
+            }
+
+            const editando = Boolean(id);
+
+            const url = editando
+                ? `${API_URL}/armarios/${id}`
+                : `${API_URL}/armarios`;
+
+            const metodo = editando ? "PUT" : "POST";
+
+            try {
+
+                const resposta = await fetch(url, {
+
+                    method: metodo,
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(dados)
+
+                });
+
+                const resultado = await resposta.json();
+
+                if (!resposta.ok) {
+
+                    throw new Error(
+                        resultado.detail || "Erro ao salvar armário."
+                    );
+
+                }
+
+                mensagemFormulario.textContent =
+                    resultado.mensagem || "Operação realizada com sucesso!";
+
+                form.reset();
+                campoId.value = "";
+
+                document.getElementById("tituloFormulario").textContent =
+                    "Informações do Armário";
+
+                document.getElementById("btnSalvar").textContent =
+                    "Salvar";
+
+                await carregarArmarios(campoBusca.value);
+
+            } catch (erro) {
+
+                console.error(erro);
+
+                mensagemFormulario.textContent = erro.message;
+
+            }
+
+        });
+
+
+        // ==========================================
+        // PREPARAR EDIÇÃO
+        // ==========================================
+
+        function editarArmario(armario) {
+
+            campoId.value = armario.id;
+            campoNome.value = armario.nome;
+            campoLocalizacao.value = armario.localizacao || "";
+            campoCapacidade.value = armario.capacidade;
+            campoDescricao.value = armario.descricao || "";
+            campoStatus.value = armario.status;
+
+            document.getElementById("tituloFormulario").textContent =
+                "Editar Armário";
+
+            document.getElementById("btnSalvar").textContent =
+                "Atualizar Armário";
+
+            mensagemFormulario.textContent =
+                "Editando o armário " + armario.nome;
+
+            document.getElementById("secaoFormulario").scrollIntoView({
+                behavior: "smooth"
+            });
+
+        }
+
+
+        // ==========================================
+        // ALTERAR STATUS
+        // ==========================================
+
+        async function alterarStatus(armario) {
+
+            const novoStatus =
+                armario.status === "ativo" ? "inativo" : "ativo";
+
+            const confirmacao = confirm(
+                `Deseja realmente ${
+                    novoStatus === "ativo" ? "ativar" : "desativar"
+                } o armário ${armario.nome}?`
+            );
+
+            if (!confirmacao) {
+                return;
+            }
+
+            try {
+
+                const resposta = await fetch(
+                    `${API_URL}/armarios/${armario.id}/status`,
+                    {
+                        method: "PATCH",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            status: novoStatus
+                        })
+                    }
+                );
+
+                const resultado = await resposta.json();
+
+                if (!resposta.ok) {
+                    throw new Error(
+                        resultado.detail || "Erro ao alterar status."
+                    );
+                }
+
+                mensagemLista.textContent = resultado.mensagem;
+
+                await carregarArmarios(campoBusca.value);
+
+            } catch (erro) {
+
+                console.error(erro);
+                mensagemLista.textContent = erro.message;
+
+            }
+
+        }
+
+
+        // ==========================================
+        // EXCLUIR ARMÁRIO
+        // ==========================================
+
+        async function excluirArmario(id) {
+
+            const confirmacao = confirm(
+                "Tem certeza de que deseja excluir este armário?"
+            );
+
+            if (!confirmacao) {
+                return;
+            }
+
+            try {
+
+                const resposta = await fetch(
+                    `${API_URL}/armarios/${id}`,
+                    {
+                        method: "DELETE"
+                    }
+                );
+
+                const resultado = await resposta.json();
+
+                if (!resposta.ok) {
+                    throw new Error(
+                        resultado.detail || "Erro ao excluir armário."
+                    );
+                }
+
+                mensagemLista.textContent = resultado.mensagem;
+
+                await carregarArmarios(campoBusca.value);
+
+            } catch (erro) {
+
+                console.error(erro);
+                mensagemLista.textContent = erro.message;
+
+            }
+
+        }
+
+
+        // ==========================================
+        // PESQUISAR ARMÁRIOS
+        // ==========================================
+
+        document.getElementById("btnPesquisar")
+            .addEventListener("click", function() {
+
+                carregarArmarios(campoBusca.value);
+
+            });
+
+
+        campoBusca.addEventListener("keydown", function(event) {
+
+            if (event.key === "Enter") {
+
+                event.preventDefault();
+                carregarArmarios(campoBusca.value);
+
+            }
+
+        });
+
+
+        // ==========================================
+        // LIMPAR PESQUISA
+        // ==========================================
+
+        document.getElementById("btnLimparBusca")
+            .addEventListener("click", function() {
+
+                campoBusca.value = "";
+                carregarArmarios();
+
+            });
+
+
+        // ==========================================
+        // NOVO ARMÁRIO
+        // ==========================================
+
+        document.getElementById("btnNovoArmario")
+            .addEventListener("click", function() {
+
+                form.reset();
+                campoId.value = "";
+
+                document.getElementById("tituloFormulario").textContent =
+                    "Informações do Armário";
+
+                document.getElementById("btnSalvar").textContent =
+                    "Salvar";
+
+                mensagemFormulario.textContent = "";
+
+                document.getElementById("secaoFormulario").scrollIntoView({
+                    behavior: "smooth"
+                });
+
+                campoNome.focus();
+
+            });
+
+
+        // ==========================================
+        // LIMPAR FORMULÁRIO
+        // ==========================================
+
+        document.getElementById("btnLimpar")
+            .addEventListener("click", function() {
+
+                campoId.value = "";
+
+                document.getElementById("tituloFormulario").textContent =
+                    "Informações do Armário";
+
+                document.getElementById("btnSalvar").textContent =
+                    "Salvar";
+
+                mensagemFormulario.textContent = "";
+
+            });
+
+
+        // ==========================================
+        // INICIALIZAÇÃO
+        // ==========================================
+
+        carregarArmarios();
+
+    </script>
 
 </body>
 </html>

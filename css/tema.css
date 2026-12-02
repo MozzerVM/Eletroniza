@@ -1,0 +1,111 @@
+
+/* =====================================
+   ELET RONIZA - TEMA GLOBAL
+===================================== */
+
+/* TRANSIÇÃO */
+body,
+main,
+section,
+header,
+article,
+.card,
+table,
+input,
+select,
+textarea,
+button,
+aside {
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+/* =====================================
+   TEMA CLARO
+===================================== */
+
+body[data-tema="claro"] {
+    background: #ffffff !important;
+    color: #292929 !important;
+}
+
+body[data-tema="claro"] main,
+body[data-tema="claro"] section,
+body[data-tema="claro"] article,
+body[data-tema="claro"] .card {
+    background-color: #f5f5f5;
+    color: #292929;
+}
+
+body[data-tema="claro"] input,
+body[data-tema="claro"] select,
+body[data-tema="claro"] textarea {
+    background: #ffffff;
+    color: #292929;
+    border-color: #cccccc;
+}
+
+/* =====================================
+   TEMA ESCURO
+===================================== */
+
+body[data-tema="escuro"] {
+    background: #17121d !important;
+    color: #f5effb !important;
+}
+
+body[data-tema="escuro"] main,
+body[data-tema="escuro"] section,
+body[data-tema="escuro"] article,
+body[data-tema="escuro"] .card {
+    background-color: #261c30;
+    color: #f5effb;
+}
+
+body[data-tema="escuro"] h1,
+body[data-tema="escuro"] h2,
+body[data-tema="escuro"] h3,
+body[data-tema="escuro"] p,
+body[data-tema="escuro"] label,
+body[data-tema="escuro"] td,
+body[data-tema="escuro"] th {
+    color: #f5effb;
+}
+
+body[data-tema="escuro"] input,
+body[data-tema="escuro"] select,
+body[data-tema="escuro"] textarea {
+    background: #382a45;
+    color: #ffffff;
+    border-color: #604775;
+}
+
+body[data-tema="escuro"] table {
+    background: #261c30;
+    color: #f5effb;
+}
+
+body[data-tema="escuro"] tr {
+    border-color: #49365b;
+}
+
+/* MENU LATERAL */
+body[data-tema="escuro"] aside {
+    background: linear-gradient(180deg, #291039, #170b24);
+}
+
+/* CABEÇALHOS */
+body[data-tema="escuro"] header {
+    background: #32104f;
+    color: white;
+}
+
+/* BOTÕES */
+body[data-tema="escuro"] button {
+    color: white;
+}
+
+/* LINKS */
+body[data-tema="escuro"] a {
+    color: #d8b5f5;
+}
+s

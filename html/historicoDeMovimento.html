@@ -5,34 +5,56 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="css/historico.css">
+
+    <link rel="stylesheet" href="../css/historico.css">
+    <link rel="stylesheet" href="../css/tema.css">
+
     <title>EletroNiza - Histórico de Movimentações</title>
 </head>
 
 <body>
 
+    <!-- CARREGAR TEMA -->
+    <script>
+        (function () {
+            try {
+                const configuracoes = JSON.parse(
+                    localStorage.getItem("eletroNizaConfiguracoes") || "{}"
+                );
+
+                const tema = configuracoes.tema || "roxo";
+
+                if (tema === "escuro" || tema === "claro") {
+                    document.body.setAttribute("data-tema", tema);
+                }
+            } catch (erro) {
+                console.error("Erro ao carregar tema:", erro);
+            }
+        })();
+    </script>
+
     <!-- MENU LATERAL -->
     <aside>
 
         <h1>EletroNiza</h1>
+
         <p>Gestão Inteligente de Laboratórios e Oficinas</p>
 
         <nav>
             <ul>
-                <li><a href="#">Painel Inicial</a></li>
-                <li><a href="#">Armários</a></li>
-                <li><a href="#">Ferramentas</a></li>
-                <li><a href="#">Locação</a></li>
-                <li><a href="#">Devolução</a></li>
-                <li><a href="#">Histórico</a></li>
-                <li><a href="#">Relatórios</a></li>
-                <li><a href="#">Usuários</a></li>
-                <li><a href="#">Configurações</a></li>
+                <li><a href="painelinicio.html">Painel Inicial</a></li>
+                <li><a href="cadastroDeArmario.html">Armários</a></li>
+                <li><a href="cadastroDeFerramenta.html">Ferramentas</a></li>
+                <li><a href="locacao.html">Locação</a></li>
+                <li><a href="devolução de ferramentas.html">Devolução</a></li>
+                <li><a href="historicoDeMovimento.html">Histórico</a></li>
+                <li><a href="relatorios.html">Relatórios</a></li>
+                <li><a href="gerenciamentoDeUsuario.html">Usuários</a></li>
+                <li><a href="configuracoes.html">Configurações</a></li>
             </ul>
         </nav>
 
     </aside>
-
 
     <!-- CONTEÚDO PRINCIPAL -->
     <main>
@@ -46,31 +68,29 @@
 
         </header>
 
-
         <!-- TÍTULO -->
         <section>
 
             <h1>Histórico de Movimentações</h1>
 
             <p>
-                Consulte todo o histórico de locações e devoluções
-                do sistema.
+                Consulte todas as locações e devoluções
+                realizadas no sistema.
             </p>
 
         </section>
 
-
-        <!-- FILTROS DE BUSCA -->
+        <!-- FILTROS -->
         <section>
 
             <h2>Filtros de Busca</h2>
 
-            <form action="#" method="get">
+            <form id="form-filtros">
 
                 <div>
                     <label for="tipo">Tipo de Movimento</label>
 
-                    <select id="tipo" name="tipo">
+                    <select id="tipo">
                         <option value="todos">Todos</option>
                         <option value="locacao">Locação</option>
                         <option value="devolucao">Devolução</option>
@@ -80,32 +100,23 @@
                 <div>
                     <label for="usuario">Usuário</label>
 
-                    <select id="usuario" name="usuario">
+                    <select id="usuario">
                         <option value="todos">Todos os usuários</option>
-                        <option value="lucas">Lucas Ferreira</option>
-                        <option value="ana">Ana Paula</option>
-                        <option value="diego">Diego Santos</option>
-                        <option value="mariana">Mariana Costa</option>
                     </select>
                 </div>
 
                 <div>
                     <label for="ferramenta">Ferramenta</label>
 
-                    <select id="ferramenta" name="ferramenta">
+                    <select id="ferramenta">
                         <option value="todas">Todas as ferramentas</option>
-                        <option value="parafusadeira">Parafusadeira</option>
-                        <option value="chave">Chave de Fenda</option>
-                        <option value="martelo">Martelo</option>
-                        <option value="alicate">Alicate Universal</option>
-                        <option value="trena">Trena</option>
                     </select>
                 </div>
 
                 <div>
                     <label for="periodo">Período</label>
 
-                    <select id="periodo" name="periodo">
+                    <select id="periodo">
                         <option value="30">Últimos 30 dias</option>
                         <option value="7">Últimos 7 dias</option>
                         <option value="90">Últimos 90 dias</option>
@@ -116,15 +127,13 @@
                 <div>
                     <label for="data-inicial">Data Inicial</label>
 
-                    <input type="date" id="data-inicial"
-                           name="data-inicial" value="2026-10-01">
+                    <input type="date" id="data-inicial">
                 </div>
 
                 <div>
                     <label for="data-final">Data Final</label>
 
-                    <input type="date" id="data-final"
-                           name="data-final" value="2026-10-31">
+                    <input type="date" id="data-final">
                 </div>
 
                 <button type="submit">Buscar Histórico</button>
@@ -135,23 +144,29 @@
 
         </section>
 
-
         <!-- MOVIMENTAÇÕES -->
         <section>
 
             <h2>Movimentações</h2>
 
-            <!-- BOTÕES DE EXPORTAÇÃO -->
+            <p id="mensagem-carregamento">
+                Carregando movimentações...
+            </p>
+
+            <!-- EXPORTAÇÃO -->
             <div>
 
-                <button type="button">Exportar Relatório</button>
+                <button type="button" id="btn-exportar">
+                    Exportar Relatório
+                </button>
 
-                <button type="button">Exportar Excel</button>
+                <button type="button" id="btn-excel">
+                    Exportar Excel
+                </button>
 
             </div>
 
-
-            <!-- TABELA DE MOVIMENTAÇÕES -->
+            <!-- TABELA -->
             <table border="1">
 
                 <thead>
@@ -167,86 +182,32 @@
                     </tr>
                 </thead>
 
-                <tbody>
+                <tbody id="tabela-historico">
 
                     <tr>
-                        <td>00125</td>
-                        <td>28/10/2026 14:32</td>
-                        <td>Locação</td>
-                        <td>Lucas Ferreira</td>
-                        <td>Parafusadeira</td>
-                        <td>Armário B1</td>
-                        <td>1</td>
-                        <td>Uso no laboratório</td>
-                    </tr>
-
-                    <tr>
-                        <td>00124</td>
-                        <td>27/10/2026 16:10</td>
-                        <td>Devolução</td>
-                        <td>Ana Paula</td>
-                        <td>Chave de Fenda</td>
-                        <td>Armário A1</td>
-                        <td>1</td>
-                        <td>Devolvida normalmente</td>
-                    </tr>
-
-                    <tr>
-                        <td>00123</td>
-                        <td>26/10/2026 09:45</td>
-                        <td>Locação</td>
-                        <td>Diego Santos</td>
-                        <td>Martelo</td>
-                        <td>Armário C1</td>
-                        <td>1</td>
-                        <td>Projeto da sala</td>
-                    </tr>
-
-                    <tr>
-                        <td>00122</td>
-                        <td>25/10/2026 11:20</td>
-                        <td>Devolução</td>
-                        <td>Mariana Costa</td>
-                        <td>Alicate Universal</td>
-                        <td>Armário B1</td>
-                        <td>1</td>
-                        <td>Sem observações</td>
-                    </tr>
-
-                    <tr>
-                        <td>00121</td>
-                        <td>24/10/2026 15:18</td>
-                        <td>Locação</td>
-                        <td>Lucas Ferreira</td>
-                        <td>Trena</td>
-                        <td>Armário C1</td>
-                        <td>1</td>
-                        <td>Obra do SENAI</td>
+                        <td colspan="8">Carregando...</td>
                     </tr>
 
                 </tbody>
 
             </table>
 
-
             <!-- PAGINAÇÃO -->
             <div>
 
-                <p>Mostrando 1 a 5 de 120 registros</p>
+                <p id="contador-registros">
+                    Mostrando 0 registros
+                </p>
 
-                <button type="button">Anterior</button>
+                <button type="button" id="btn-anterior">
+                    Anterior
+                </button>
 
-                <button type="button">1</button>
+                <span id="pagina-atual">1</span>
 
-                <button type="button">2</button>
-
-                <button type="button">3</button>
-
-                <button type="button">4</button>
-
-                <button type="button">5</button>
-
-                <button type="button">Próximo</button>
+                <button type="button" id="btn-proximo">
+                    Próximo
+                </button>
 
             </div>
 
@@ -254,5 +215,493 @@
 
     </main>
 
+    <!-- JAVASCRIPT -->
+    <script>
+
+        const API = "http://127.0.0.1:8000";
+
+        let movimentacoes = [];
+        let movimentacoesFiltradas = [];
+
+        let paginaAtual = 1;
+        const registrosPorPagina = 10;
+
+        const tabela = document.getElementById("tabela-historico");
+
+        const formulario = document.getElementById("form-filtros");
+
+        const mensagem = document.getElementById("mensagem-carregamento");
+
+        // ESCAPAR TEXTO PARA EXIBIÇÃO SEGURA
+        function escaparHTML(valor) {
+            return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[caractere]);
+        }
+
+        // CONVERTER DATA DO BANCO
+        function converterData(valor) {
+
+            if (!valor) return null;
+
+            const data = new Date(
+                String(valor).replace(" ", "T")
+            );
+
+            if (isNaN(data.getTime())) {
+                return null;
+            }
+
+            return data;
+        }
+
+        // FORMATAR DATA
+        function formatarData(valor) {
+
+            const data = converterData(valor);
+
+            if (!data) return "—";
+
+            return data.toLocaleString("pt-BR");
+        }
+
+        // FORMATAR DATA PARA COMPARAÇÃO
+        function dataSemHorario(data) {
+
+            return new Date(
+                data.getFullYear(),
+                data.getMonth(),
+                data.getDate()
+            );
+        }
+
+        // CARREGAR MOVIMENTAÇÕES DO BANCO
+        async function carregarHistorico() {
+
+            mensagem.textContent = "Carregando movimentações...";
+
+            try {
+
+                const resposta = await fetch(`${API}/locacoes`);
+
+                if (!resposta.ok) {
+                    throw new Error("Não foi possível carregar as locações.");
+                }
+
+                const dados = await resposta.json();
+
+                movimentacoes = [];
+
+                dados.forEach(locacao => {
+
+                    // REGISTRO DE LOCAÇÃO
+                    movimentacoes.push({
+
+                        id: locacao.id,
+
+                        data: locacao.data_locacao,
+
+                        tipo: "locacao",
+
+                        usuario: locacao.usuario_nome || "Não informado",
+
+                        ferramenta: locacao.ferramenta_nome || "Não informada",
+
+                        armario: "—",
+
+                        quantidade: locacao.quantidade,
+
+                        observacoes: locacao.observacoes || "Sem observações"
+
+                    });
+
+                    // REGISTRO DE DEVOLUÇÃO
+                    if (locacao.data_devolucao) {
+
+                        movimentacoes.push({
+
+                            id: locacao.id,
+
+                            data: locacao.data_devolucao,
+
+                            tipo: "devolucao",
+
+                            usuario: locacao.usuario_nome || "Não informado",
+
+                            ferramenta: locacao.ferramenta_nome || "Não informada",
+
+                            armario: "—",
+
+                            quantidade: locacao.quantidade,
+
+                            observacoes: "Devolução registrada"
+
+                        });
+
+                    }
+
+                });
+
+                // ORDENAR DA MAIS RECENTE PARA A MAIS ANTIGA
+                movimentacoes.sort((a, b) => {
+
+                    const dataA = converterData(a.data);
+                    const dataB = converterData(b.data);
+
+                    return (dataB?.getTime() || 0) -
+                           (dataA?.getTime() || 0);
+
+                });
+
+                preencherFiltros();
+
+                aplicarFiltros();
+
+                mensagem.textContent = "";
+
+            } catch (erro) {
+
+                console.error("Erro ao carregar histórico:", erro);
+
+                mensagem.textContent =
+                    "Não foi possível carregar o histórico. Verifique se o servidor está funcionando.";
+
+                tabela.innerHTML = `
+                    <tr>
+                        <td colspan="8">
+                            Erro ao carregar movimentações.
+                        </td>
+                    </tr>
+                `;
+
+            }
+
+        }
+
+        // PREENCHER FILTROS COM DADOS REAIS
+        function preencherFiltros() {
+
+            const usuarios = [
+                ...new Set(movimentacoes.map(item => item.usuario))
+            ].sort();
+
+            const ferramentas = [
+                ...new Set(movimentacoes.map(item => item.ferramenta))
+            ].sort();
+
+            const selectUsuario = document.getElementById("usuario");
+
+            const selectFerramenta = document.getElementById("ferramenta");
+
+            selectUsuario.innerHTML =
+                '<option value="todos">Todos os usuários</option>';
+
+            usuarios.forEach(usuario => {
+
+                selectUsuario.innerHTML += `
+                    <option value="${escaparHTML(usuario)}">
+                        ${escaparHTML(usuario)}
+                    </option>
+                `;
+
+            });
+
+            selectFerramenta.innerHTML =
+                '<option value="todas">Todas as ferramentas</option>';
+
+            ferramentas.forEach(ferramenta => {
+
+                selectFerramenta.innerHTML += `
+                    <option value="${escaparHTML(ferramenta)}">
+                        ${escaparHTML(ferramenta)}
+                    </option>
+                `;
+
+            });
+
+        }
+
+        // APLICAR FILTROS
+        function aplicarFiltros() {
+
+            const tipo = document.getElementById("tipo").value;
+
+            const usuario = document.getElementById("usuario").value;
+
+            const ferramenta = document.getElementById("ferramenta").value;
+
+            const periodo = document.getElementById("periodo").value;
+
+            const dataInicial = document.getElementById("data-inicial").value;
+
+            const dataFinal = document.getElementById("data-final").value;
+
+            const hoje = dataSemHorario(new Date());
+
+            let limitePeriodo = null;
+
+            if (periodo !== "todos" && !dataInicial && !dataFinal) {
+
+                limitePeriodo = new Date(hoje);
+
+                limitePeriodo.setDate(
+                    limitePeriodo.getDate() - Number(periodo)
+                );
+
+            }
+
+            movimentacoesFiltradas = movimentacoes.filter(item => {
+
+                const dataMovimento = converterData(item.data);
+
+                if (!dataMovimento) return false;
+
+                if (tipo !== "todos" && item.tipo !== tipo) {
+                    return false;
+                }
+
+                if (usuario !== "todos" && item.usuario !== usuario) {
+                    return false;
+                }
+
+                if (
+                    ferramenta !== "todas" &&
+                    item.ferramenta !== ferramenta
+                ) {
+                    return false;
+                }
+
+                if (limitePeriodo && dataSemHorario(dataMovimento) < limitePeriodo) {
+                    return false;
+                }
+
+                if (dataInicial) {
+
+                    const inicio = new Date(dataInicial + "T00:00:00");
+
+                    if (dataMovimento < inicio) {
+                        return false;
+                    }
+
+                }
+
+                if (dataFinal) {
+
+                    const fim = new Date(dataFinal + "T23:59:59");
+
+                    if (dataMovimento > fim) {
+                        return false;
+                    }
+
+                }
+
+                return true;
+
+            });
+
+            paginaAtual = 1;
+
+            renderizarTabela();
+
+        }
+
+        // MOSTRAR MOVIMENTAÇÕES
+        function renderizarTabela() {
+
+            const inicio = (paginaAtual - 1) * registrosPorPagina;
+
+            const fim = inicio + registrosPorPagina;
+
+            const registros = movimentacoesFiltradas.slice(inicio, fim);
+
+            tabela.innerHTML = "";
+
+            if (registros.length === 0) {
+
+                tabela.innerHTML = `
+                    <tr>
+                        <td colspan="8">
+                            Nenhuma movimentação encontrada.
+                        </td>
+                    </tr>
+                `;
+
+            } else {
+
+                registros.forEach(item => {
+
+                    const linha = document.createElement("tr");
+
+                    linha.innerHTML = `
+                        <td>${escaparHTML(item.id)}</td>
+                        <td>${escaparHTML(formatarData(item.data))}</td>
+                        <td>${item.tipo === "locacao" ? "Locação" : "Devolução"}</td>
+                        <td>${escaparHTML(item.usuario)}</td>
+                        <td>${escaparHTML(item.ferramenta)}</td>
+                        <td>${escaparHTML(item.armario)}</td>
+                        <td>${escaparHTML(item.quantidade)}</td>
+                        <td>${escaparHTML(item.observacoes)}</td>
+                    `;
+
+                    tabela.appendChild(linha);
+
+                });
+
+            }
+
+            const total = movimentacoesFiltradas.length;
+
+            const totalPaginas = Math.max(
+                1,
+                Math.ceil(total / registrosPorPagina)
+            );
+
+            document.getElementById("contador-registros").textContent =
+                total === 0
+                    ? "Nenhum registro encontrado"
+                    : `Mostrando ${inicio + 1} a ${Math.min(fim, total)} de ${total} registros`;
+
+            document.getElementById("pagina-atual").textContent =
+                `${paginaAtual} / ${totalPaginas}`;
+
+            document.getElementById("btn-anterior").disabled =
+                paginaAtual === 1;
+
+            document.getElementById("btn-proximo").disabled =
+                paginaAtual >= totalPaginas;
+
+        }
+
+        // BUSCAR
+        formulario.addEventListener("submit", function (evento) {
+
+            evento.preventDefault();
+
+            aplicarFiltros();
+
+        });
+
+        // LIMPAR FILTROS
+        formulario.addEventListener("reset", function () {
+
+            setTimeout(() => {
+
+                aplicarFiltros();
+
+            }, 0);
+
+        });
+
+        // PAGINAÇÃO
+        document.getElementById("btn-anterior").addEventListener("click", function () {
+
+            if (paginaAtual > 1) {
+
+                paginaAtual--;
+
+                renderizarTabela();
+
+            }
+
+        });
+
+        document.getElementById("btn-proximo").addEventListener("click", function () {
+
+            const totalPaginas = Math.ceil(
+                movimentacoesFiltradas.length / registrosPorPagina
+            );
+
+            if (paginaAtual < totalPaginas) {
+
+                paginaAtual++;
+
+                renderizarTabela();
+
+            }
+
+        });
+
+        // EXPORTAR RELATÓRIO PARA IMPRESSÃO
+        document.getElementById("btn-exportar").addEventListener("click", function () {
+
+            window.print();
+
+        });
+
+        // EXPORTAR PARA EXCEL (CSV)
+        document.getElementById("btn-excel").addEventListener("click", function () {
+
+            const cabecalho = [
+                "ID",
+                "Data",
+                "Tipo",
+                "Usuario",
+                "Ferramenta",
+                "Armario",
+                "Quantidade",
+                "Observacoes"
+            ];
+
+            const linhas = movimentacoesFiltradas.map(item => [
+
+                item.id,
+
+                formatarData(item.data),
+
+                item.tipo === "locacao" ? "Locação" : "Devolução",
+
+                item.usuario,
+
+                item.ferramenta,
+
+                item.armario,
+
+                item.quantidade,
+
+                item.observacoes
+
+            ]);
+
+            const csv = [cabecalho, ...linhas]
+                .map(linha =>
+                    linha.map(valor =>
+                        `"${String(valor ?? "").replace(/"/g, '""')}"`
+                    ).join(";")
+                )
+                .join("\n");
+
+            const arquivo = new Blob(
+                ["\uFEFF" + csv],
+                { type: "text/csv;charset=utf-8;" }
+            );
+
+            const link = document.createElement("a");
+
+            const url = URL.createObjectURL(arquivo);
+
+            link.href = url;
+
+            link.download = "historico_eletroNiza.csv";
+
+            link.click();
+
+            URL.revokeObjectURL(url);
+
+        });
+
+        // INICIAR
+        carregarHistorico();
+
+    </script>
+
 </body>
 </html>
+
+
+
+
+
