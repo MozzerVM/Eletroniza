@@ -267,9 +267,16 @@
 
             try {
 
+               const token = sessionStorage.getItem("token") || localStorage.getItem("token");
+
                 const resposta = await fetch(
-                    `${API_URL}/armarios?busca=${encodeURIComponent(busca)}`
-                );
+                 `${API_URL}/armarios?busca=${encodeURIComponent(busca)}`,
+                {
+                 headers: {
+                "Authorization": `Bearer ${token}`
+             }
+                }
+            );
 
                 if (!resposta.ok) {
                     throw new Error("Não foi possível carregar os armários.");

@@ -33,6 +33,36 @@
         })();
     </script>
 
+    <script>
+        // VERIFICAR LOGIN E PERMISSÃO
+        (function () {
+
+            const token =
+                sessionStorage.getItem("token") ||
+                localStorage.getItem("token");
+
+            const tipoUsuario = sessionStorage.getItem("usuarioTipo");
+
+            const perfisPermitidos = [
+                "administrador",
+                "supervisor"
+            ];
+
+            if (!token) {
+                alert("Faça login para acessar esta página.");
+                window.location.replace("inicio.html");
+                return;
+            }
+
+            if (!perfisPermitidos.includes(tipoUsuario)) {
+                alert("Você não tem permissão para acessar o histórico.");
+                window.location.replace("painelinicio.html");
+                return;
+            }
+
+        })();
+    </script>
+
     <!-- MENU LATERAL -->
     <aside>
 
@@ -59,25 +89,18 @@
     <!-- CONTEÚDO PRINCIPAL -->
     <main>
 
-        <!-- CABEÇALHO -->
         <header>
-
-            <p>Olá, Victor!</p>
-
-            <a href="#">Sair</a>
-
+            <p id="saudacao">Olá!</p>
+            <a href="#" id="btn-sair">Sair</a>
         </header>
 
-        <!-- TÍTULO -->
         <section>
-
             <h1>Histórico de Movimentações</h1>
 
             <p>
                 Consulte todas as locações e devoluções
                 realizadas no sistema.
             </p>
-
         </section>
 
         <!-- FILTROS -->
@@ -126,18 +149,15 @@
 
                 <div>
                     <label for="data-inicial">Data Inicial</label>
-
                     <input type="date" id="data-inicial">
                 </div>
 
                 <div>
                     <label for="data-final">Data Final</label>
-
                     <input type="date" id="data-final">
                 </div>
 
                 <button type="submit">Buscar Histórico</button>
-
                 <button type="reset">Limpar Filtros</button>
 
             </form>
@@ -153,9 +173,7 @@
                 Carregando movimentações...
             </p>
 
-            <!-- EXPORTAÇÃO -->
             <div>
-
                 <button type="button" id="btn-exportar">
                     Exportar Relatório
                 </button>
@@ -163,10 +181,8 @@
                 <button type="button" id="btn-excel">
                     Exportar Excel
                 </button>
-
             </div>
 
-            <!-- TABELA -->
             <table border="1">
 
                 <thead>
@@ -183,16 +199,13 @@
                 </thead>
 
                 <tbody id="tabela-historico">
-
                     <tr>
                         <td colspan="8">Carregando...</td>
                     </tr>
-
                 </tbody>
 
             </table>
 
-            <!-- PAGINAÇÃO -->
             <div>
 
                 <p id="contador-registros">
@@ -215,7 +228,6 @@
 
     </main>
 
-    <!-- JAVASCRIPT -->
     <script>
 
         const API = "http://127.0.0.1:8000";
@@ -227,13 +239,35 @@
         const registrosPorPagina = 10;
 
         const tabela = document.getElementById("tabela-historico");
-
         const formulario = document.getElementById("form-filtros");
-
         const mensagem = document.getElementById("mensagem-carregamento");
 
-        // ESCAPAR TEXTO PARA EXIBIÇÃO SEGURA
+        const token =
+            sessionStorage.getItem("token") ||
+            localStorage.getItem("token");
+
+        // SAUDAÇÃO
+        const nomeUsuario = sessionStorage.getItem("usuarioNome") || "Usuário";
+
+        document.getElementById("saudacao").textContent =
+            `Olá, ${nomeUsuario}!`;
+
+        // SAIR
+        document.getElementById("btn-sair").addEventListener("click", function (evento) {
+
+            evento.preventDefault();
+
+            sessionStorage.clear();
+
+            localStorage.removeItem("token");
+
+            window.location.replace("inicio.html");
+
+        });
+
+        // ESCAPAR HTML
         function escaparHTML(valor) {
+
             return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
                 "&": "&amp;",
                 "<": "&lt;",
@@ -241,9 +275,10 @@
                 '"': "&quot;",
                 "'": "&#039;"
             })[caractere]);
+
         }
 
-        // CONVERTER DATA DO BANCO
+        // CONVERTER DATA
         function converterData(valor) {
 
             if (!valor) return null;
@@ -257,6 +292,7 @@
             }
 
             return data;
+
         }
 
         // FORMATAR DATA
@@ -267,9 +303,10 @@
             if (!data) return "—";
 
             return data.toLocaleString("pt-BR");
+
         }
 
-        // FORMATAR DATA PARA COMPARAÇÃO
+        // DATA SEM HORÁRIO
         function dataSemHorario(data) {
 
             return new Date(
@@ -277,16 +314,34 @@
                 data.getMonth(),
                 data.getDate()
             );
+
         }
 
-        // CARREGAR MOVIMENTAÇÕES DO BANCO
+        // CARREGAR HISTÓRICO
         async function carregarHistorico() {
 
             mensagem.textContent = "Carregando movimentações...";
 
             try {
 
-                const resposta = await fetch(`${API}/locacoes`);
+                const resposta = await fetch(`${API}/locacoes`, {
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                });
+
+                if (resposta.status === 401 || resposta.status === 403) {
+
+                    alert("Sua sessão expirou ou você não tem permissão.");
+
+                    sessionStorage.clear();
+                    localStorage.removeItem("token");
+
+                    window.location.replace("inicio.html");
+
+                    return;
+
+                }
 
                 if (!resposta.ok) {
                     throw new Error("Não foi possível carregar as locações.");
@@ -294,50 +349,38 @@
 
                 const dados = await resposta.json();
 
+                if (!Array.isArray(dados)) {
+                    throw new Error("A resposta do servidor é inválida.");
+                }
+
                 movimentacoes = [];
 
                 dados.forEach(locacao => {
 
-                    // REGISTRO DE LOCAÇÃO
                     movimentacoes.push({
 
                         id: locacao.id,
-
                         data: locacao.data_locacao,
-
                         tipo: "locacao",
-
                         usuario: locacao.usuario_nome || "Não informado",
-
                         ferramenta: locacao.ferramenta_nome || "Não informada",
-
                         armario: "—",
-
                         quantidade: locacao.quantidade,
-
                         observacoes: locacao.observacoes || "Sem observações"
 
                     });
 
-                    // REGISTRO DE DEVOLUÇÃO
                     if (locacao.data_devolucao) {
 
                         movimentacoes.push({
 
                             id: locacao.id,
-
                             data: locacao.data_devolucao,
-
                             tipo: "devolucao",
-
                             usuario: locacao.usuario_nome || "Não informado",
-
                             ferramenta: locacao.ferramenta_nome || "Não informada",
-
                             armario: "—",
-
                             quantidade: locacao.quantidade,
-
                             observacoes: "Devolução registrada"
 
                         });
@@ -346,7 +389,6 @@
 
                 });
 
-                // ORDENAR DA MAIS RECENTE PARA A MAIS ANTIGA
                 movimentacoes.sort((a, b) => {
 
                     const dataA = converterData(a.data);
@@ -382,7 +424,7 @@
 
         }
 
-        // PREENCHER FILTROS COM DADOS REAIS
+        // PREENCHER FILTROS
         function preencherFiltros() {
 
             const usuarios = [
@@ -394,7 +436,6 @@
             ].sort();
 
             const selectUsuario = document.getElementById("usuario");
-
             const selectFerramenta = document.getElementById("ferramenta");
 
             selectUsuario.innerHTML =
@@ -429,15 +470,11 @@
         function aplicarFiltros() {
 
             const tipo = document.getElementById("tipo").value;
-
             const usuario = document.getElementById("usuario").value;
-
             const ferramenta = document.getElementById("ferramenta").value;
-
             const periodo = document.getElementById("periodo").value;
 
             const dataInicial = document.getElementById("data-inicial").value;
-
             const dataFinal = document.getElementById("data-final").value;
 
             const hoje = dataSemHorario(new Date());
@@ -475,7 +512,10 @@
                     return false;
                 }
 
-                if (limitePeriodo && dataSemHorario(dataMovimento) < limitePeriodo) {
+                if (
+                    limitePeriodo &&
+                    dataSemHorario(dataMovimento) < limitePeriodo
+                ) {
                     return false;
                 }
 
@@ -509,11 +549,10 @@
 
         }
 
-        // MOSTRAR MOVIMENTAÇÕES
+        // RENDERIZAR TABELA
         function renderizarTabela() {
 
             const inicio = (paginaAtual - 1) * registrosPorPagina;
-
             const fim = inicio + registrosPorPagina;
 
             const registros = movimentacoesFiltradas.slice(inicio, fim);
@@ -588,15 +627,11 @@
         // LIMPAR FILTROS
         formulario.addEventListener("reset", function () {
 
-            setTimeout(() => {
-
-                aplicarFiltros();
-
-            }, 0);
+            setTimeout(aplicarFiltros, 0);
 
         });
 
-        // PAGINAÇÃO
+        // ANTERIOR
         document.getElementById("btn-anterior").addEventListener("click", function () {
 
             if (paginaAtual > 1) {
@@ -609,6 +644,7 @@
 
         });
 
+        // PRÓXIMO
         document.getElementById("btn-proximo").addEventListener("click", function () {
 
             const totalPaginas = Math.ceil(
@@ -625,14 +661,14 @@
 
         });
 
-        // EXPORTAR RELATÓRIO PARA IMPRESSÃO
+        // EXPORTAR PARA IMPRESSÃO
         document.getElementById("btn-exportar").addEventListener("click", function () {
 
             window.print();
 
         });
 
-        // EXPORTAR PARA EXCEL (CSV)
+        // EXPORTAR CSV
         document.getElementById("btn-excel").addEventListener("click", function () {
 
             const cabecalho = [
@@ -649,19 +685,12 @@
             const linhas = movimentacoesFiltradas.map(item => [
 
                 item.id,
-
                 formatarData(item.data),
-
                 item.tipo === "locacao" ? "Locação" : "Devolução",
-
                 item.usuario,
-
                 item.ferramenta,
-
                 item.armario,
-
                 item.quantidade,
-
                 item.observacoes
 
             ]);
@@ -680,11 +709,9 @@
             );
 
             const link = document.createElement("a");
-
             const url = URL.createObjectURL(arquivo);
 
             link.href = url;
-
             link.download = "historico_eletroNiza.csv";
 
             link.click();
@@ -700,8 +727,3 @@
 
 </body>
 </html>
-
-
-
-
-

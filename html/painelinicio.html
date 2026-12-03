@@ -308,9 +308,15 @@
             const mensagemErro =
                 document.getElementById("mensagem-erro");
 
-            try {
+           
+                 try {
+                const token = sessionStorage.getItem("token") || localStorage.getItem("token");
 
-                const resposta = await fetch(`${API_URL}/relatorios`);
+                const resposta = await fetch(`${API_URL}/relatorios`, {
+                headers: {
+                "Authorization": `Bearer ${token}`
+        }
+        });
 
                 if (!resposta.ok) {
                     throw new Error("Erro ao buscar os dados.");

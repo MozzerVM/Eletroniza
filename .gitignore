@@ -1,0 +1,21 @@
+
+# Credenciais e configurações privadas
+.env
+*.env
+!.env.example
+
+# Ambiente virtual Python
+venv/
+.venv/
+
+# Arquivos temporários Python
+__pycache__/
+*.py[cod]
+
+# Configurações de editores
+.vscode/
+.idea/
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db

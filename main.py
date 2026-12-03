@@ -1,13 +1,18 @@
 import os
 import html
 import pdfkit
+import json
+import time
+import hmac
+import hashlib
+import base64
 
 from datetime import date, datetime, timedelta
 from typing import Literal
 from fastapi.responses import Response
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Depends, Header
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from pwdlib import PasswordHash
@@ -57,6 +62,145 @@ app.add_middleware(
 )
 
 password_hash = PasswordHash.recommended()
+
+# ==========================================
+# AUTENTICAÇÃO E TOKENS
+# ==========================================
+
+def gerar_token(usuario_id: int, tipo: str):
+    payload = {
+        "usuario_id": usuario_id,
+        "tipo": tipo,
+        "exp": int(time.time()) + 60 * 60 * 8
+    }
+
+    dados = json.dumps(payload, separators=(",", ":")).encode()
+    dados_codificados = base64.urlsafe_b64encode(dados).decode().rstrip("=")
+
+    assinatura = hmac.new(
+        TOKEN_SECRET.encode(),
+        dados_codificados.encode(),
+        hashlib.sha256
+    ).digest()
+
+    assinatura_codificada = base64.urlsafe_b64encode(
+        assinatura
+    ).decode().rstrip("=")
+
+    return f"{dados_codificados}.{assinatura_codificada}"
+
+
+def validar_token(token: str):
+    try:
+        dados_codificados, assinatura_recebida = token.split(".")
+
+        assinatura_esperada = hmac.new(
+            TOKEN_SECRET.encode(),
+            dados_codificados.encode(),
+            hashlib.sha256
+        ).digest()
+
+        assinatura_esperada = base64.urlsafe_b64encode(
+            assinatura_esperada
+        ).decode().rstrip("=")
+
+        if not hmac.compare_digest(
+            assinatura_recebida,
+            assinatura_esperada
+        ):
+            raise HTTPException(status_code=401, detail="Token inválido.")
+
+        dados = base64.urlsafe_b64decode(
+            dados_codificados + "=" * (-len(dados_codificados) % 4)
+        )
+
+        payload = json.loads(dados)
+
+        if payload["exp"] < time.time():
+            raise HTTPException(status_code=401, detail="Token expirado.")
+
+        return payload
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        raise HTTPException(status_code=401, detail="Token inválido.")
+
+# ==========================================
+# VERIFICAR USUÁRIO AUTENTICADO
+# ==========================================
+
+def obter_usuario_atual(authorization: str = Header(None)):
+    if not authorization:
+        raise HTTPException(
+            status_code=401,
+            detail="Faça login para acessar esta função."
+        )
+
+    partes = authorization.split(" ")
+
+    if len(partes) != 2 or partes[0].lower() != "bearer":
+        raise HTTPException(
+            status_code=401,
+            detail="Formato de autenticação inválido."
+        )
+
+    payload = validar_token(partes[1])
+
+    usuario_id = payload.get("usuario_id")
+
+    if not usuario_id:
+        raise HTTPException(
+            status_code=401,
+            detail="Token inválido."
+        )
+
+    try:
+        with engine.connect() as conexao:
+            usuario = conexao.execute(
+                text("""
+                    SELECT id, nome, email, login, tipo, status
+                    FROM usuarios
+                    WHERE id = :id
+                    LIMIT 1
+                """),
+                {"id": usuario_id}
+            ).mappings().first()
+
+        if not usuario or usuario["status"] != "ativo":
+            raise HTTPException(
+                status_code=403,
+                detail="Usuário inexistente ou bloqueado."
+            )
+
+        return dict(usuario)
+
+    except HTTPException:
+        raise
+
+    except Exception as erro:
+        print("ERRO AO VERIFICAR USUÁRIO:", repr(erro))
+        raise HTTPException(
+            status_code=500,
+            detail="Erro ao verificar autenticação."
+        )
+
+# ==========================================
+# CONTROLE DE PERMISSÕES POR PERFIL
+# ==========================================
+
+def exigir_perfil(*perfis_permitidos):
+    def verificar(usuario: dict = Depends(obter_usuario_atual)):
+        if usuario["tipo"] not in perfis_permitidos:
+            raise HTTPException(
+                status_code=403,
+                detail="Você não tem permissão para realizar esta ação."
+            )
+
+        return usuario
+
+    return verificar
 
 
 # ==========================================
@@ -187,7 +331,7 @@ def teste_banco():
 # LOGIN
 # ==========================================
 
-@app.post("/login")
+
 def login(dados: LoginRequest):
     try:
         with engine.connect() as conexao:
@@ -199,8 +343,8 @@ def login(dados: LoginRequest):
                     LIMIT 1
                 """),
                 {"usuario": dados.usuario}
-            ).mappings().first()
-
+                ).mappings().first()
+            
         if not usuario:
             raise HTTPException(
                 status_code=401,
@@ -219,8 +363,13 @@ def login(dados: LoginRequest):
                 detail="Usuário ou senha incorretos."
             )
 
+        token = gerar_token(usuario["id"], usuario["tipo"])
+        print("TOKEN GERADO:", bool(token))
+        print("TIPO DO TOKEN:", type(token))
+
         return {
             "mensagem": "Login realizado com sucesso!",
+            "token": token,
             "usuario": {
                 "id": usuario["id"],
                 "nome": usuario["nome"],
@@ -230,6 +379,7 @@ def login(dados: LoginRequest):
                 "status": usuario["status"]
             }
         }
+        
 
     except HTTPException:
         raise
@@ -246,7 +396,11 @@ def login(dados: LoginRequest):
 # USUÁRIOS
 # ==========================================
 
-@app.post("/usuarios", status_code=201)
+@app.post(
+    "/usuarios",
+    status_code=201,
+    dependencies=[Depends(exigir_perfil("administrador"))]
+)
 def cadastrar_usuario(dados: UsuarioCreate):
     try:
         senha_criptografada = password_hash.hash(dados.senha)
@@ -290,7 +444,12 @@ def cadastrar_usuario(dados: UsuarioCreate):
         )
 
 
-@app.get("/usuarios")
+@app.get(
+    "/usuarios",
+    dependencies=[
+        Depends(exigir_perfil("administrador", "supervisor"))
+    ]
+)
 def listar_usuarios():
     try:
         with engine.connect() as conexao:
@@ -313,8 +472,10 @@ def listar_usuarios():
             detail="Erro ao listar usuários."
         )
 
-
-@app.put("/usuarios/{usuario_id}")
+@app.put(
+    "/usuarios/{usuario_id}",
+    dependencies=[Depends(exigir_perfil("administrador"))]
+)
 def editar_usuario(usuario_id: int, dados: UsuarioEditar):
     try:
         with engine.begin() as conexao:
@@ -370,7 +531,10 @@ def editar_usuario(usuario_id: int, dados: UsuarioEditar):
         )
 
 
-@app.patch("/usuarios/{usuario_id}/status")
+@app.patch(
+    "/usuarios/{usuario_id}/status",
+    dependencies=[Depends(exigir_perfil("administrador"))]
+)
 def alterar_status_usuario(usuario_id: int):
     try:
         with engine.begin() as conexao:
@@ -421,7 +585,10 @@ def alterar_status_usuario(usuario_id: int):
         )
 
 
-@app.delete("/usuarios/{usuario_id}")
+@app.delete(
+    "/usuarios/{usuario_id}",
+    dependencies=[Depends(exigir_perfil("administrador"))]
+)
 def excluir_usuario(usuario_id: int):
     try:
         with engine.begin() as conexao:
@@ -463,7 +630,13 @@ def excluir_usuario(usuario_id: int):
 # ARMÁRIOS
 # ==========================================
 
-@app.post("/armarios", status_code=201)
+@app.post(
+    "/armarios",
+    status_code=201,
+    dependencies=[
+        Depends(exigir_perfil("administrador", "supervisor"))
+    ]
+)
 def cadastrar_armario(dados: ArmarioCreate):
     nome = dados.nome.strip()
 
@@ -549,7 +722,12 @@ def listar_armarios(busca: str = ""):
         )
 
 
-@app.put("/armarios/{armario_id}")
+@app.put(
+    "/armarios/{armario_id}",
+    dependencies=[
+        Depends(exigir_perfil("administrador", "supervisor"))
+    ]
+)
 def editar_armario(armario_id: int, dados: ArmarioEditar):
     nome = dados.nome.strip()
 
@@ -670,8 +848,12 @@ def alterar_status_armario(
             detail="Erro ao alterar status do armário."
         )
 
-
-@app.delete("/armarios/{armario_id}")
+@app.delete(
+    "/armarios/{armario_id}",
+    dependencies=[
+        Depends(exigir_perfil("administrador", "supervisor"))
+    ]
+)
 def excluir_armario(armario_id: int):
     try:
         with engine.begin() as conexao:
@@ -720,7 +902,13 @@ def excluir_armario(armario_id: int):
 # FERRAMENTAS
 # ==========================================
 
-@app.post("/ferramentas", status_code=201)
+@app.post(
+    "/ferramentas",
+    status_code=201,
+    dependencies=[
+        Depends(exigir_perfil("administrador", "supervisor"))
+    ]
+)
 def cadastrar_ferramenta(dados: FerramentaCreate):
     nome = dados.nome.strip()
     categoria = dados.categoria.strip()
@@ -953,7 +1141,12 @@ def editar_ferramenta(
         )
 
 
-@app.delete("/ferramentas/{ferramenta_id}")
+@app.delete(
+    "/ferramentas/{ferramenta_id}",
+    dependencies=[
+        Depends(exigir_perfil("administrador", "supervisor"))
+    ]
+)
 def excluir_ferramenta(ferramenta_id: int):
     try:
         with engine.begin() as conexao:
@@ -995,7 +1188,17 @@ def excluir_ferramenta(ferramenta_id: int):
 # LOCAÇÕES
 # ==========================================
 
-@app.post("/locacoes", status_code=201)
+@app.post(
+    "/locacoes",
+    status_code=201,
+    dependencies=[
+        Depends(exigir_perfil(
+            "administrador",
+            "supervisor",
+            "operador"
+        ))
+    ]
+)
 def cadastrar_locacao(dados: LocacaoCreate):
 
     if dados.previsao_devolucao < date.today():
@@ -1188,7 +1391,16 @@ def listar_locacoes(busca: str = ""):
 # DEVOLVER FERRAMENTA
 # ==========================================
 
-@app.post("/locacoes/{locacao_id}/devolver")
+@app.post(
+    "/locacoes/{locacao_id}/devolver",
+    dependencies=[
+        Depends(exigir_perfil(
+            "administrador",
+            "supervisor",
+            "operador"
+        ))
+    ]
+)
 def devolver_locacao(locacao_id: int):
 
     try:
@@ -1296,7 +1508,16 @@ class LocacaoRenovar(BaseModel):
     previsao_devolucao: date
 
 
-@app.patch("/locacoes/{locacao_id}/renovar")
+@app.patch(
+    "/locacoes/{locacao_id}/renovar",
+    dependencies=[
+        Depends(exigir_perfil(
+            "administrador",
+            "supervisor",
+            "operador"
+        ))
+    ]
+)
 def renovar_locacao(
     locacao_id: int,
     dados: LocacaoRenovar
@@ -1368,7 +1589,12 @@ def renovar_locacao(
 # RELATÓRIOS EM JSON
 # ==========================================
 
-@app.get("/relatorios")
+@app.get(
+    "/relatorios",
+    dependencies=[
+        Depends(exigir_perfil("administrador", "supervisor"))
+    ]
+)
 def obter_relatorios():
     try:
         with engine.begin() as conexao:
@@ -1453,7 +1679,12 @@ def obter_relatorios():
 # GERAR RELATÓRIO EM PDF
 # ==========================================
 
-@app.get("/relatorios/pdf")
+@app.get(
+    "/relatorios/pdf",
+    dependencies=[
+        Depends(exigir_perfil("administrador", "supervisor"))
+    ]
+)
 def gerar_relatorio_pdf():
     try:
         with engine.begin() as conexao:
@@ -2114,8 +2345,7 @@ import pdfkit
 from datetime import date
 from typing import Literal
 from fastapi.responses import Response
-
-from dotenv import load_dotenv
+ 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -2123,20 +2353,28 @@ from pwdlib import PasswordHash
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
 from sqlalchemy.exc import IntegrityError
-
+from dotenv import load_dotenv
+from pathlib import Path
 
 # ==========================================
 # CONFIGURAÇÕES
 # ==========================================
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-load_dotenv(os.path.join(BASE_DIR, ".env"))
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")
+print("ARQUIVO ENV:", BASE_DIR / ".env")
+print("ARQUIVO EXISTE:", (BASE_DIR / ".env").exists())
+print("TOKEN CARREGADO:", bool(os.getenv("TOKEN_SECRET")))
 
 DB_HOST = os.getenv("DB_HOST", "127.0.0.1")
 DB_PORT = int(os.getenv("DB_PORT", "3306"))
 DB_USER = os.getenv("DB_USER", "eletroniza_app")
 DB_PASSWORD = os.getenv("DB_PASSWORD", "Victor08")
 DB_NAME = os.getenv("DB_NAME", "eletroniza")
+TOKEN_SECRET = os.getenv("TOKEN_SECRET")
+
+if not TOKEN_SECRET:
+    raise RuntimeError("Configure TOKEN_SECRET no arquivo .env")
 
 if not DB_PASSWORD:
     raise RuntimeError("Configure DB_PASSWORD no arquivo .env")
@@ -2314,8 +2552,11 @@ def teste_banco():
 # LOGIN
 # ==========================================
 
+
 @app.post("/login")
 def login(dados: LoginRequest):
+    print("LOGIN NOVO EXECUTADO")
+
     try:
         with engine.connect() as conexao:
             usuario = conexao.execute(
@@ -2346,8 +2587,11 @@ def login(dados: LoginRequest):
                 detail="Usuário ou senha incorretos."
             )
 
+        token = gerar_token(usuario["id"], usuario["tipo"])
+
         return {
             "mensagem": "Login realizado com sucesso!",
+            "token": token,
             "usuario": {
                 "id": usuario["id"],
                 "nome": usuario["nome"],
@@ -2367,7 +2611,6 @@ def login(dados: LoginRequest):
             status_code=500,
             detail="Erro ao realizar login."
         )
-
 
 # ==========================================
 # USUÁRIOS
@@ -3426,7 +3669,12 @@ def devolver_locacao(locacao_id: int):
 # RELATÓRIOS EM JSON
 # ==========================================
 
-@app.get("/relatorios")
+@app.get(
+    "/relatorios",
+    dependencies=[
+        Depends(exigir_perfil("administrador", "supervisor"))
+    ]
+)
 def obter_relatorios():
     try:
         with engine.begin() as conexao:

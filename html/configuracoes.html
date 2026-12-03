@@ -5,30 +5,60 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <link rel="stylesheet" href="../css/configuracoes.css">
-     <link rel="stylesheet" href="../css/tema.css">
+    <link rel="stylesheet" href="../css/tema.css">
+
     <title>EletroNiza - Configurações</title>
 </head>
 
 <body>
 
+    <!-- CARREGAR TEMA -->
     <script>
-    (function () {
-        try {
-            const configuracoes = JSON.parse(
-                localStorage.getItem("eletroNizaConfiguracoes") || "{}"
-            );
+        (function () {
+            try {
+                const configuracoes = JSON.parse(
+                    localStorage.getItem("eletroNizaConfiguracoes") || "{}"
+                );
 
-            const tema = configuracoes.tema || "roxo";
+                const tema = configuracoes.tema || "roxo";
 
-            if (tema === "escuro" || tema === "claro") {
-                document.body.setAttribute("data-tema", tema);
+                if (tema === "escuro" || tema === "claro") {
+                    document.body.setAttribute("data-tema", tema);
+                }
+            } catch (erro) {
+                console.error("Erro ao carregar tema:", erro);
             }
-        } catch (erro) {
-            console.error("Erro ao carregar tema:", erro);
-        }
-    })();
-</script>
+        })();
+    </script>
+
+    <!-- VERIFICAR LOGIN E PERMISSÃO -->
+    <script>
+        (function () {
+
+            const token =
+                sessionStorage.getItem("token") ||
+                localStorage.getItem("token");
+
+            const tipoUsuario = sessionStorage.getItem("usuarioTipo");
+
+            if (!token) {
+                alert("Faça login para acessar as configurações.");
+                window.location.replace("inicio.html");
+                return;
+            }
+
+            if (tipoUsuario !== "administrador") {
+                alert("Apenas administradores podem acessar as configurações.");
+                window.location.replace("painelinicio.html");
+                return;
+            }
+
+            window.acessoConfiguracoesPermitido = true;
+
+        })();
+    </script>
 
     <!-- MENU LATERAL -->
     <aside>
@@ -46,22 +76,20 @@
                 <li><a href="historicoDeMovimento.html">Histórico</a></li>
                 <li><a href="relatorios.html">Relatórios</a></li>
                 <li><a href="gerenciamentoDeUsuario.html">Usuários</a></li>
-                <li><a href="configuracoes.html">Configurações</a></li>
+                <li><a href="configuracoes.html" class="ativo">Configurações</a></li>
             </ul>
         </nav>
 
     </aside>
-
 
     <!-- CONTEÚDO PRINCIPAL -->
     <main>
 
         <!-- CABEÇALHO -->
         <header>
-            <p>Olá, Victor!</p>
-            <a href="#">Sair</a>
+            <p id="saudacao">Olá!</p>
+            <a href="#" id="btn-sair">Sair</a>
         </header>
-
 
         <!-- TÍTULO -->
         <section>
@@ -74,8 +102,7 @@
 
         </section>
 
-
-        <!-- ABAS DE CONFIGURAÇÕES -->
+        <!-- ABAS -->
         <nav>
 
             <ul>
@@ -88,7 +115,6 @@
 
         </nav>
 
-
         <!-- DADOS DO SISTEMA -->
         <section id="dados">
 
@@ -99,8 +125,12 @@
                 <div>
                     <label for="nome-sistema">Nome do Sistema *</label>
 
-                    <input type="text" id="nome-sistema"
-                           name="nome-sistema" value="EletroNiza" required>
+                    <input
+                        type="text"
+                        id="nome-sistema"
+                        name="nome-sistema"
+                        value="EletroNiza"
+                        required>
                 </div>
 
                 <div>
@@ -112,8 +142,11 @@
                 <div>
                     <label for="logo">Logotipo do Sistema</label>
 
-                    <input type="file" id="logo" name="logo"
-                           accept="image/*">
+                    <input
+                        type="file"
+                        id="logo"
+                        name="logo"
+                        accept="image/*">
 
                     <button type="button">Alterar Imagem</button>
                     <button type="button">Remover</button>
@@ -122,16 +155,19 @@
                 <div>
                     <label for="versao">Versão do Sistema</label>
 
-                    <input type="text" id="versao" name="versao"
-                           value="v1.0.0" readonly>
+                    <input
+                        type="text"
+                        id="versao"
+                        name="versao"
+                        value="v1.0.0"
+                        readonly>
                 </div>
 
             </form>
 
         </section>
 
-
-        <!-- PREFERÊNCIAS DE INTERFACE -->
+        <!-- INTERFACE -->
         <section id="interface">
 
             <h2>Preferências de Interface</h2>
@@ -149,14 +185,16 @@
             <div>
                 <label for="graficos">Exibir gráficos no painel</label>
 
-                <input type="checkbox" id="graficos"
-                       name="graficos" checked>
+                <input
+                    type="checkbox"
+                    id="graficos"
+                    name="graficos"
+                    checked>
             </div>
 
         </section>
 
-
-        <!-- CONFIGURAÇÕES DE LOCAÇÃO -->
+        <!-- LOCAÇÃO -->
         <section id="locacao">
 
             <h2>Configurações de Locação</h2>
@@ -166,27 +204,42 @@
                 <div>
                     <label for="prazo">Prazo Padrão de Devolução (dias) *</label>
 
-                    <input type="number" id="prazo" name="prazo"
-                           value="30" min="1" required>
+                    <input
+                        type="number"
+                        id="prazo"
+                        name="prazo"
+                        value="30"
+                        min="1"
+                        required>
                 </div>
 
                 <div>
                     <label for="limite">Limite Máximo de Locações por Usuário *</label>
 
-                    <input type="number" id="limite" name="limite"
-                           value="5" min="1" required>
+                    <input
+                        type="number"
+                        id="limite"
+                        name="limite"
+                        value="5"
+                        min="1"
+                        required>
                 </div>
 
                 <div>
-                    <input type="checkbox" id="renovacoes"
-                           name="renovacoes" checked>
+                    <input
+                        type="checkbox"
+                        id="renovacoes"
+                        name="renovacoes"
+                        checked>
 
                     <label for="renovacoes">Permitir renovações de locação</label>
                 </div>
 
                 <div>
-                    <input type="checkbox" id="justificativa"
-                           name="justificativa">
+                    <input
+                        type="checkbox"
+                        id="justificativa"
+                        name="justificativa">
 
                     <label for="justificativa">Exigir justificativa na locação</label>
                 </div>
@@ -195,15 +248,17 @@
 
         </section>
 
-
-        <!-- CONFIGURAÇÕES DE NOTIFICAÇÕES -->
+        <!-- NOTIFICAÇÕES -->
         <section id="notificacoes">
 
             <h2>Configurações de Notificações</h2>
 
             <div>
-                <input type="checkbox" id="pendentes"
-                       name="pendentes" checked>
+                <input
+                    type="checkbox"
+                    id="pendentes"
+                    name="pendentes"
+                    checked>
 
                 <label for="pendentes">
                     Notificar sobre devoluções pendentes
@@ -211,8 +266,11 @@
             </div>
 
             <div>
-                <input type="checkbox" id="email"
-                       name="email" checked>
+                <input
+                    type="checkbox"
+                    id="email"
+                    name="email"
+                    checked>
 
                 <label for="email">
                     Enviar lembretes por e-mail
@@ -233,7 +291,6 @@
             </div>
 
         </section>
-
 
         <!-- SEGURANÇA -->
         <section id="seguranca">
@@ -263,17 +320,53 @@
 
         </section>
 
-
-        <!-- BOTÕES FINAIS -->
+        <!-- BOTÕES -->
         <section>
 
-            <button type="reset">Restaurar Padrões</button>
+            <button type="button" id="btn-restaurar">
+                Restaurar Padrões
+            </button>
 
-            <button type="submit">Salvar Configurações</button>
+            <button type="button" id="btn-salvar">
+                Salvar Configurações
+            </button>
 
         </section>
 
     </main>
-<script src="../js/configuracao.js"></script>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        (function () {
+
+            if (window.acessoConfiguracoesPermitido !== true) {
+                return;
+            }
+
+            const nomeUsuario =
+                sessionStorage.getItem("usuarioNome") || "Usuário";
+
+            document.getElementById("saudacao").textContent =
+                `Olá, ${nomeUsuario}!`;
+
+            document.getElementById("btn-sair").addEventListener(
+                "click",
+                function (evento) {
+
+                    evento.preventDefault();
+
+                    sessionStorage.clear();
+                    localStorage.removeItem("token");
+
+                    window.location.replace("inicio.html");
+
+                }
+            );
+
+        })();
+    </script>
+
+    <script src="../js/configuracao.js"></script>
+
 </body>
 </html>

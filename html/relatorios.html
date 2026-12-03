@@ -5,34 +5,69 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <link rel="stylesheet" href="../css/relatorio.css">
-     <link rel="stylesheet" href="../css/tema.css">
+    <link rel="stylesheet" href="../css/tema.css">
+
     <title>EletroNiza - Relatórios</title>
 </head>
 
 <body>
 
+    <!-- CARREGAR TEMA -->
     <script>
-    (function () {
-        try {
-            const configuracoes = JSON.parse(
-                localStorage.getItem("eletroNizaConfiguracoes") || "{}"
-            );
+        (function () {
+            try {
+                const configuracoes = JSON.parse(
+                    localStorage.getItem("eletroNizaConfiguracoes") || "{}"
+                );
 
-            const tema = configuracoes.tema || "roxo";
+                const tema = configuracoes.tema || "roxo";
 
-            if (tema === "escuro" || tema === "claro") {
-                document.body.setAttribute("data-tema", tema);
+                if (tema === "escuro" || tema === "claro") {
+                    document.body.setAttribute("data-tema", tema);
+                }
+            } catch (erro) {
+                console.error("Erro ao carregar tema:", erro);
             }
-        } catch (erro) {
-            console.error("Erro ao carregar tema:", erro);
-        }
-    })();
-</script>
+        })();
+    </script>
+
+    <!-- VERIFICAR LOGIN E PERMISSÃO -->
+    <script>
+        (function () {
+
+            const token =
+                sessionStorage.getItem("token") ||
+                localStorage.getItem("token");
+
+            const tipoUsuario = sessionStorage.getItem("usuarioTipo");
+
+            const perfisPermitidos = [
+                "administrador",
+                "supervisor"
+            ];
+
+            if (!token) {
+                alert("Faça login para acessar esta página.");
+                window.location.replace("inicio.html");
+                return;
+            }
+
+            if (!perfisPermitidos.includes(tipoUsuario)) {
+                alert("Você não tem permissão para acessar os relatórios.");
+                window.location.replace("painelinicio.html");
+                return;
+            }
+
+        })();
+    </script>
 
     <!-- MENU LATERAL -->
     <aside>
+
         <h1>EletroNiza</h1>
+
         <p>Gestão Inteligente de Laboratórios e Oficinas</p>
 
         <nav>
@@ -48,14 +83,15 @@
                 <li><a href="configuracoes.html">Configurações</a></li>
             </ul>
         </nav>
+
     </aside>
 
     <!-- CONTEÚDO PRINCIPAL -->
     <main>
 
         <header>
-            <p>Olá, Victor!</p>
-            <a href="#">Sair</a>
+            <p id="saudacao">Olá!</p>
+            <a href="#" id="btn-sair">Sair</a>
         </header>
 
         <section class="titulo">
@@ -65,14 +101,11 @@
 
         <!-- BOTÃO PDF -->
         <section class="acoes-relatorio">
-            <a
-                href="http://127.0.0.1:8000/relatorios/pdf"
-                class="botao-pdf"
-                target="_blank"
-                rel="noopener"
-            >
+
+            <button type="button" class="botao-pdf" id="btn-pdf">
                 Gerar relatório em PDF
-            </a>
+            </button>
+
         </section>
 
         <!-- INDICADORES -->
@@ -102,22 +135,32 @@
 
         <!-- RESUMO -->
         <section class="resumo">
+
             <h2>Resumo do Sistema</h2>
 
             <div class="resumo-grid">
+
                 <p>Total de usuários: <strong id="total-usuarios">0</strong></p>
+
                 <p>Total de armários: <strong id="total-armarios">0</strong></p>
+
                 <p>Total de locações: <strong id="total-locacoes">0</strong></p>
+
                 <p>Locações concluídas: <strong id="locacoes-concluidas">0</strong></p>
+
                 <p>Quantidade total de ferramentas: <strong id="quantidade-total">0</strong></p>
+
             </div>
+
         </section>
 
         <!-- FERRAMENTAS MAIS LOCADAS -->
         <section class="conteudo-relatorio">
+
             <h2>Ferramentas Mais Locadas</h2>
 
             <table>
+
                 <thead>
                     <tr>
                         <th>Ferramenta</th>
@@ -131,14 +174,18 @@
                         <td colspan="3">Carregando dados...</td>
                     </tr>
                 </tbody>
+
             </table>
+
         </section>
 
         <!-- HISTÓRICO -->
         <section class="conteudo-relatorio">
+
             <h2>Histórico de Movimentações</h2>
 
             <table>
+
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -157,17 +204,47 @@
                         <td colspan="8">Carregando dados...</td>
                     </tr>
                 </tbody>
+
             </table>
+
         </section>
 
         <p id="mensagem-erro"></p>
 
     </main>
 
+    <!-- JAVASCRIPT -->
     <script>
+
         const API_URL = "http://127.0.0.1:8000";
 
+        const token =
+            sessionStorage.getItem("token") ||
+            localStorage.getItem("token");
+
+        // SAUDAÇÃO
+        const nomeUsuario =
+            sessionStorage.getItem("usuarioNome") || "Usuário";
+
+        document.getElementById("saudacao").textContent =
+            `Olá, ${nomeUsuario}!`;
+
+        // SAIR
+        document.getElementById("btn-sair").addEventListener("click", function (evento) {
+
+            evento.preventDefault();
+
+            sessionStorage.clear();
+
+            localStorage.removeItem("token");
+
+            window.location.replace("inicio.html");
+
+        });
+
+        // FORMATAR DATA
         function formatarData(data) {
+
             if (!data) return "-";
 
             const valor = new Date(data);
@@ -175,9 +252,12 @@
             if (Number.isNaN(valor.getTime())) return "-";
 
             return valor.toLocaleString("pt-BR");
+
         }
 
+        // FORMATAR STATUS
         function formatarStatus(status) {
+
             const nomes = {
                 ativa: "Ativa",
                 atrasada: "Atrasada",
@@ -185,61 +265,160 @@
             };
 
             return nomes[status] || status;
+
         }
 
-        async function carregarRelatorios() {
-            const mensagemErro = document.getElementById("mensagem-erro");
+        // GERAR PDF
+        document.getElementById("btn-pdf").addEventListener("click", async function () {
+
+            const botao = this;
 
             try {
-                const resposta = await fetch(`${API_URL}/relatorios`);
+
+                botao.disabled = true;
+                botao.textContent = "Gerando PDF...";
+
+                const resposta = await fetch(`${API_URL}/relatorios/pdf`, {
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                });
+
+                if (resposta.status === 401 || resposta.status === 403) {
+
+                    alert("Sua sessão expirou ou você não tem permissão.");
+
+                    sessionStorage.clear();
+                    localStorage.removeItem("token");
+
+                    window.location.replace("inicio.html");
+
+                    return;
+
+                }
+
+                if (!resposta.ok) {
+                    throw new Error("Não foi possível gerar o PDF.");
+                }
+
+                const arquivo = await resposta.blob();
+
+                const url = URL.createObjectURL(arquivo);
+
+                const link = document.createElement("a");
+
+                link.href = url;
+                link.download = "relatorio_eletroNiza.pdf";
+
+                document.body.appendChild(link);
+
+                link.click();
+
+                link.remove();
+
+                URL.revokeObjectURL(url);
+
+            } catch (erro) {
+
+                console.error("Erro ao gerar PDF:", erro);
+
+                alert("Erro ao gerar o relatório em PDF.");
+
+            } finally {
+
+                botao.disabled = false;
+                botao.textContent = "Gerar relatório em PDF";
+
+            }
+
+        });
+
+        // CARREGAR RELATÓRIOS
+        async function carregarRelatorios() {
+
+            const mensagemErro =
+                document.getElementById("mensagem-erro");
+
+            try {
+
+                const resposta = await fetch(`${API_URL}/relatorios`, {
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                });
+
+                if (resposta.status === 401 || resposta.status === 403) {
+
+                    alert("Sua sessão expirou ou você não tem permissão.");
+
+                    sessionStorage.clear();
+                    localStorage.removeItem("token");
+
+                    window.location.replace("inicio.html");
+
+                    return;
+
+                }
 
                 if (!resposta.ok) {
                     throw new Error("Não foi possível carregar os relatórios.");
                 }
 
                 const dados = await resposta.json();
+
+                if (!dados.resumo) {
+                    throw new Error("Os dados do relatório estão incompletos.");
+                }
+
                 const resumo = dados.resumo;
 
-                // Indicadores
+                // INDICADORES
                 document.getElementById("total-ferramentas").textContent =
-                    resumo.total_ferramentas;
+                    resumo.total_ferramentas ?? 0;
 
                 document.getElementById("ferramentas-disponiveis").textContent =
-                    resumo.quantidade_disponivel;
+                    resumo.quantidade_disponivel ?? 0;
 
                 document.getElementById("locacoes-ativas").textContent =
-                    resumo.locacoes_ativas;
+                    resumo.locacoes_ativas ?? 0;
 
                 document.getElementById("locacoes-atrasadas").textContent =
-                    resumo.locacoes_atrasadas;
+                    resumo.locacoes_atrasadas ?? 0;
 
-                // Resumo
+                // RESUMO
                 document.getElementById("total-usuarios").textContent =
-                    resumo.total_usuarios;
+                    resumo.total_usuarios ?? 0;
 
                 document.getElementById("total-armarios").textContent =
-                    resumo.total_armarios;
+                    resumo.total_armarios ?? 0;
 
                 document.getElementById("total-locacoes").textContent =
-                    resumo.total_locacoes;
+                    resumo.total_locacoes ?? 0;
 
                 document.getElementById("locacoes-concluidas").textContent =
-                    resumo.locacoes_concluidas;
+                    resumo.locacoes_concluidas ?? 0;
 
                 document.getElementById("quantidade-total").textContent =
-                    resumo.quantidade_total_ferramentas;
+                    resumo.quantidade_total_ferramentas ?? 0;
 
-                // Ferramentas mais locadas
+                // FERRAMENTAS MAIS LOCADAS
                 const tabelaFerramentas =
                     document.getElementById("tabela-mais-locadas");
 
                 tabelaFerramentas.replaceChildren();
 
-                if (dados.ferramentas_mais_locadas.length === 0) {
+                const ferramentasMaisLocadas =
+                    dados.ferramentas_mais_locadas || [];
+
+                if (ferramentasMaisLocadas.length === 0) {
+
                     tabelaFerramentas.innerHTML =
                         '<tr><td colspan="3">Nenhuma locação registrada.</td></tr>';
+
                 } else {
-                    dados.ferramentas_mais_locadas.forEach(item => {
+
+                    ferramentasMaisLocadas.forEach(item => {
+
                         const linha = document.createElement("tr");
 
                         [
@@ -247,26 +426,38 @@
                             item.quantidade_emprestada,
                             item.total_locacoes
                         ].forEach(valor => {
+
                             const celula = document.createElement("td");
-                            celula.textContent = valor;
+
+                            celula.textContent = valor ?? "-";
+
                             linha.appendChild(celula);
+
                         });
 
                         tabelaFerramentas.appendChild(linha);
+
                     });
+
                 }
 
-                // Histórico
+                // HISTÓRICO
                 const tabelaHistorico =
                     document.getElementById("tabela-historico");
 
                 tabelaHistorico.replaceChildren();
 
-                if (dados.historico.length === 0) {
+                const historico = dados.historico || [];
+
+                if (historico.length === 0) {
+
                     tabelaHistorico.innerHTML =
                         '<tr><td colspan="8">Nenhuma movimentação encontrada.</td></tr>';
+
                 } else {
-                    dados.historico.forEach(item => {
+
+                    historico.forEach(item => {
+
                         const linha = document.createElement("tr");
 
                         const valores = [
@@ -281,24 +472,37 @@
                         ];
 
                         valores.forEach(valor => {
+
                             const celula = document.createElement("td");
-                            celula.textContent = valor;
+
+                            celula.textContent = valor ?? "-";
+
                             linha.appendChild(celula);
+
                         });
 
                         tabelaHistorico.appendChild(linha);
+
                     });
+
                 }
 
             } catch (erro) {
-                console.error("Erro:", erro);
+
+                console.error("Erro ao carregar relatórios:", erro);
+
                 mensagemErro.textContent =
                     "Erro ao carregar os relatórios. Verifique se o servidor está funcionando.";
+
             }
+
         }
 
+        // INICIAR
         carregarRelatorios();
+
     </script>
 
 </body>
+
 </html>

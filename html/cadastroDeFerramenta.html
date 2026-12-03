@@ -6,33 +6,32 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="../css/cadastroferrmamentas.css">
-     <link rel="stylesheet" href="../css/tema.css">
+    <link rel="stylesheet" href="../css/tema.css">
     <title>EletroNiza - Cadastro de Ferramentas</title>
 </head>
 
 <body>
 
     <script>
-    (function () {
-        try {
-            const configuracoes = JSON.parse(
-                localStorage.getItem("eletroNizaConfiguracoes") || "{}"
-            );
+        (function () {
+            try {
+                const configuracoes = JSON.parse(
+                    localStorage.getItem("eletroNizaConfiguracoes") || "{}"
+                );
 
-            const tema = configuracoes.tema || "roxo";
+                const tema = configuracoes.tema || "roxo";
 
-            if (tema === "escuro" || tema === "claro") {
-                document.body.setAttribute("data-tema", tema);
+                if (tema === "escuro" || tema === "claro") {
+                    document.body.setAttribute("data-tema", tema);
+                }
+            } catch (erro) {
+                console.error("Erro ao carregar tema:", erro);
             }
-        } catch (erro) {
-            console.error("Erro ao carregar tema:", erro);
-        }
-    })();
-</script>
+        })();
+    </script>
 
     <!-- MENU LATERAL -->
     <aside>
-
         <h1>EletroNiza</h1>
         <p>Gestão Inteligente de Laboratórios e Oficinas</p>
 
@@ -49,37 +48,28 @@
                 <li><a href="configuracoes.html">Configurações</a></li>
             </ul>
         </nav>
-
     </aside>
-
 
     <!-- CONTEÚDO PRINCIPAL -->
     <main>
 
-        <!-- CABEÇALHO -->
         <header>
             <div>
                 <h2>Olá, Victor!</h2>
             </div>
 
             <div>
-                <a href="#">Sair</a>
+                <a href="inicio.html">Sair</a>
             </div>
         </header>
 
-
-        <!-- TÍTULO -->
         <section>
-
             <h1>Cadastro de Ferramentas</h1>
-
             <p>Cadastre e gerencie as ferramentas do sistema.</p>
-
         </section>
 
-
         <!-- NOVA FERRAMENTA -->
-        <section>
+        <section id="secaoFormulario">
 
             <h2 id="tituloFormulario">Nova Ferramenta</h2>
 
@@ -89,7 +79,6 @@
 
                 <div>
                     <label for="nome">Nome da Ferramenta *</label>
-
                     <input
                         type="text"
                         id="nome"
@@ -102,7 +91,6 @@
 
                 <div>
                     <label for="categoria">Categoria *</label>
-
                     <select id="categoria" name="categoria" required>
                         <option value="">Selecione uma categoria</option>
                         <option value="Manual">Manual</option>
@@ -113,12 +101,11 @@
 
                 <div>
                     <label for="quantidade">Quantidade Inicial *</label>
-
                     <input
                         type="number"
                         id="quantidade"
                         name="quantidade"
-                        min="0"
+                        min="1"
                         value="1"
                         required
                     >
@@ -126,7 +113,6 @@
 
                 <div>
                     <label for="armario">Armário Padrão</label>
-
                     <select id="armario" name="armario">
                         <option value="">Sem armário</option>
                     </select>
@@ -134,7 +120,6 @@
 
                 <div>
                     <label for="descricao">Descrição (opcional)</label>
-
                     <textarea
                         id="descricao"
                         name="descricao"
@@ -164,7 +149,6 @@
 
         </section>
 
-
         <!-- LISTA DE FERRAMENTAS -->
         <section>
 
@@ -192,16 +176,14 @@
                         <th>Quantidade</th>
                         <th>Armário</th>
                         <th>Status</th>
-                        <th>Ações</th>
+                        <th id="colunaAcoes">Ações</th>
                     </tr>
                 </thead>
 
                 <tbody id="listaFerramentas">
-
                     <tr>
                         <td colspan="7">Carregando ferramentas...</td>
                     </tr>
-
                 </tbody>
 
             </table>
@@ -211,7 +193,6 @@
         </section>
 
     </main>
-
 
     <!-- JAVASCRIPT -->
     <script>
@@ -240,11 +221,45 @@
         const botaoCancelar = document.getElementById("botaoCancelar");
 
 
+        // PERFIL DO USUÁRIO
+        const tipoUsuario = sessionStorage.getItem("usuarioTipo");
+
+        const podeGerenciar =
+            tipoUsuario === "administrador" ||
+            tipoUsuario === "supervisor";
+
+
+        // OCULTAR CADASTRO PARA OPERADORES
+        if (!podeGerenciar) {
+            document.getElementById("secaoFormulario").hidden = true;
+            document.getElementById("colunaAcoes").hidden = true;
+        }
+
+
+        // OBTER TOKEN
+        function obterToken() {
+            return sessionStorage.getItem("token") ||
+                localStorage.getItem("token");
+        }
+
+
+        // CABEÇALHOS DE AUTENTICAÇÃO
+        function obterCabecalhos(adicionais = {}) {
+
+            const token = obterToken();
+
+            return {
+                ...adicionais,
+                "Authorization": `Bearer ${token}`
+            };
+
+        }
+
+
         // EXIBIR MENSAGENS
         function mostrarMensagem(texto, erro = false) {
 
             mensagem.textContent = texto;
-
             mensagem.style.color = erro ? "red" : "green";
 
         }
@@ -258,17 +273,13 @@
                 let detalhe = "Ocorreu um erro na operação.";
 
                 try {
-
                     const dados = await resposta.json();
-
                     detalhe = dados.detail || detalhe;
-
                 } catch (erro) {
                     // Mantém a mensagem padrão.
                 }
 
                 throw new Error(detalhe);
-
             }
 
             if (resposta.status === 204) {
@@ -285,7 +296,9 @@
 
             try {
 
-                const resposta = await fetch(`${API}/armarios`);
+                const resposta = await fetch(`${API}/armarios`, {
+                    headers: obterCabecalhos()
+                });
 
                 const armarios = await verificarResposta(resposta);
 
@@ -301,7 +314,6 @@
 
                 armarios.forEach(armario => {
 
-                    // Somente armários ativos podem ser selecionados.
                     if (armario.status !== "ativo") {
                         return;
                     }
@@ -332,37 +344,47 @@
 
             try {
 
-                const busca = encodeURIComponent(campoBusca.value.trim());
+                listaFerramentas.innerHTML = "";
 
-                const resposta = await fetch(
-                    `${API}/ferramentas?busca=${busca}`
+                const busca = encodeURIComponent(
+                    campoBusca.value.trim()
                 );
 
+                const resposta = await fetch(
+                    `${API}/ferramentas?busca=${busca}`,
+                    {
+                        headers: obterCabecalhos()
+                    }
+                );
+
+                // RECEBER E VALIDAR A RESPOSTA
                 const ferramentas = await verificarResposta(resposta);
 
-                listaFerramentas.innerHTML = "";
+
+                // VERIFICAR SE EXISTEM FERRAMENTAS
+                if (!Array.isArray(ferramentas)) {
+                    throw new Error("A API não retornou uma lista válida.");
+                }
 
 
                 if (ferramentas.length === 0) {
 
                     const linha = document.createElement("tr");
-
                     const coluna = document.createElement("td");
 
-                    coluna.colSpan = 7;
+                    coluna.colSpan = podeGerenciar ? 7 : 6;
                     coluna.textContent = "Nenhuma ferramenta encontrada.";
 
                     linha.appendChild(coluna);
-
                     listaFerramentas.appendChild(linha);
 
                 }
 
 
+                // PERCORRER AS FERRAMENTAS
                 ferramentas.forEach(ferramenta => {
 
                     const linha = document.createElement("tr");
-
 
                     // ID
                     adicionarColuna(linha, ferramenta.id);
@@ -394,36 +416,36 @@
 
 
                     // AÇÕES
-                    const colunaAcoes = document.createElement("td");
+                    if (podeGerenciar) {
 
-                    const botaoEditar = document.createElement("button");
+                        const colunaAcoes = document.createElement("td");
 
-                    botaoEditar.type = "button";
-                    botaoEditar.textContent = "Editar";
+                        const botaoEditar = document.createElement("button");
 
-                    botaoEditar.addEventListener("click", () => {
+                        botaoEditar.type = "button";
+                        botaoEditar.textContent = "Editar";
 
-                        editarFerramenta(ferramenta);
-
-                    });
-
-
-                    const botaoExcluir = document.createElement("button");
-
-                    botaoExcluir.type = "button";
-                    botaoExcluir.textContent = "Excluir";
-
-                    botaoExcluir.addEventListener("click", () => {
-
-                        excluirFerramenta(ferramenta.id);
-
-                    });
+                        botaoEditar.addEventListener("click", () => {
+                            editarFerramenta(ferramenta);
+                        });
 
 
-                    colunaAcoes.appendChild(botaoEditar);
-                    colunaAcoes.appendChild(botaoExcluir);
+                        const botaoExcluir = document.createElement("button");
 
-                    linha.appendChild(colunaAcoes);
+                        botaoExcluir.type = "button";
+                        botaoExcluir.textContent = "Excluir";
+
+                        botaoExcluir.addEventListener("click", () => {
+                            excluirFerramenta(ferramenta.id);
+                        });
+
+
+                        colunaAcoes.appendChild(botaoEditar);
+                        colunaAcoes.appendChild(botaoExcluir);
+
+                        linha.appendChild(colunaAcoes);
+
+                    }
 
                     listaFerramentas.appendChild(linha);
 
@@ -444,7 +466,6 @@
                 coluna.textContent = "Erro ao carregar ferramentas.";
 
                 linha.appendChild(coluna);
-
                 listaFerramentas.appendChild(linha);
 
                 mostrarMensagem(
@@ -474,6 +495,11 @@
 
             evento.preventDefault();
 
+            if (!podeGerenciar) {
+                mostrarMensagem("Você não tem permissão para cadastrar ferramentas.", true);
+                return;
+            }
+
             const id = campoId.value;
 
             const dados = {
@@ -499,32 +525,26 @@
 
                 if (id) {
 
-                    // EDITAR
                     resposta = await fetch(
                         `${API}/ferramentas/${id}`,
                         {
                             method: "PUT",
-
-                            headers: {
+                            headers: obterCabecalhos({
                                 "Content-Type": "application/json"
-                            },
-
+                            }),
                             body: JSON.stringify(dados)
                         }
                     );
 
                 } else {
 
-                    // CADASTRAR
                     resposta = await fetch(
                         `${API}/ferramentas`,
                         {
                             method: "POST",
-
-                            headers: {
+                            headers: obterCabecalhos({
                                 "Content-Type": "application/json"
-                            },
-
+                            }),
                             body: JSON.stringify(dados)
                         }
                     );
@@ -535,15 +555,11 @@
                 await verificarResposta(resposta);
 
 
-                if (id) {
-
-                    mostrarMensagem("Ferramenta atualizada com sucesso!");
-
-                } else {
-
-                    mostrarMensagem("Ferramenta cadastrada com sucesso!");
-
-                }
+                mostrarMensagem(
+                    id
+                        ? "Ferramenta atualizada com sucesso!"
+                        : "Ferramenta cadastrada com sucesso!"
+                );
 
 
                 formulario.reset();
@@ -573,6 +589,10 @@
 
         // EDITAR FERRAMENTA
         function editarFerramenta(ferramenta) {
+
+            if (!podeGerenciar) {
+                return;
+            }
 
             campoId.value = ferramenta.id;
 
@@ -627,6 +647,10 @@
         // EXCLUIR FERRAMENTA
         async function excluirFerramenta(id) {
 
+            if (!podeGerenciar) {
+                return;
+            }
+
             const confirmar = confirm(
                 "Tem certeza que deseja excluir esta ferramenta?"
             );
@@ -641,7 +665,8 @@
                 const resposta = await fetch(
                     `${API}/ferramentas/${id}`,
                     {
-                        method: "DELETE"
+                        method: "DELETE",
+                        headers: obterCabecalhos()
                     }
                 );
 

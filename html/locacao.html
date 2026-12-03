@@ -58,11 +58,11 @@
 
         <header>
             <div>
-                <h2>Olá, Victor!</h2>
+                <h2 id="saudacao">Olá!</h2>
             </div>
 
             <div>
-                <a href="#">Sair</a>
+                <a href="#" id="btnSair">Sair</a>
             </div>
         </header>
 
@@ -210,6 +210,75 @@
         const campoBusca = document.getElementById("campoBusca");
         const mensagem = document.getElementById("mensagem");
 
+        const usuarioId = sessionStorage.getItem("usuarioId");
+        const usuarioNome = sessionStorage.getItem("usuarioNome");
+        const usuarioTipo = sessionStorage.getItem("usuarioTipo");
+
+        const token =
+            sessionStorage.getItem("token") ||
+            localStorage.getItem("token");
+
+
+        // ==========================================
+        // VERIFICAR LOGIN E PERMISSÃO
+        // ==========================================
+
+        if (!token || !usuarioTipo) {
+
+            alert("Faça login para acessar as locações.");
+
+            window.location.href = "inicio.html";
+
+        }
+
+        if (
+            usuarioTipo &&
+            !["administrador", "supervisor", "operador"].includes(usuarioTipo)
+        ) {
+
+            alert("Você não tem permissão para acessar esta página.");
+
+            window.location.href = "painelinicio.html";
+
+        }
+
+
+        // ==========================================
+        // SAUDAÇÃO
+        // ==========================================
+
+        document.getElementById("saudacao").textContent =
+            `Olá, ${usuarioNome || "Usuário"}!`;
+
+
+        // ==========================================
+        // SAIR DO SISTEMA
+        // ==========================================
+
+        document.getElementById("btnSair").addEventListener("click", function (evento) {
+
+            evento.preventDefault();
+
+            sessionStorage.clear();
+            localStorage.removeItem("token");
+
+            window.location.href = "inicio.html";
+
+        });
+
+
+        // ==========================================
+        // CABEÇALHOS DA API
+        // ==========================================
+
+        function obterCabecalhos() {
+
+            return {
+                "Authorization": `Bearer ${token}`
+            };
+
+        }
+
 
         // ==========================================
         // LER CONFIGURAÇÕES SALVAS
@@ -218,13 +287,19 @@
         function obterConfiguracoes() {
 
             try {
+
                 return JSON.parse(
                     localStorage.getItem("eletroNizaConfiguracoes") || "{}"
                 );
+
             } catch (erro) {
+
                 console.error("Erro ao ler configurações:", erro);
+
                 return {};
+
             }
+
         }
 
 
@@ -241,6 +316,7 @@
             return Number.isInteger(prazo) && prazo > 0
                 ? prazo
                 : 30;
+
         }
 
 
@@ -257,6 +333,7 @@
             return Number.isInteger(limite) && limite > 0
                 ? limite
                 : 5;
+
         }
 
 
@@ -271,6 +348,7 @@
             const dia = String(data.getDate()).padStart(2, "0");
 
             return `${ano}-${mes}-${dia}`;
+
         }
 
 
@@ -283,13 +361,16 @@
             const prazo = obterPrazoMaximo();
 
             const hoje = new Date();
+
             hoje.setHours(0, 0, 0, 0);
 
             const dataMaxima = new Date(hoje);
+
             dataMaxima.setDate(dataMaxima.getDate() + prazo);
 
             campoPrevisao.min = formatarDataInput(hoje);
             campoPrevisao.max = formatarDataInput(dataMaxima);
+
         }
 
 
@@ -305,6 +386,7 @@
             const limite = obterLimiteFerramentas();
 
             campoQuantidade.max = limite;
+
         }
 
 
@@ -318,7 +400,9 @@
         function mostrarMensagem(texto, erro = false) {
 
             mensagem.textContent = texto;
+
             mensagem.style.color = erro ? "red" : "green";
+
         }
 
 
@@ -333,11 +417,15 @@
                 let detalhe = "Ocorreu um erro na operação.";
 
                 try {
+
                     const dados = await resposta.json();
+
                     detalhe = dados.detail || detalhe;
+
                 } catch (erro) {}
 
                 throw new Error(detalhe);
+
             }
 
             if (resposta.status === 204) {
@@ -345,6 +433,7 @@
             }
 
             return await resposta.json();
+
         }
 
 
@@ -354,10 +443,54 @@
 
         async function carregarUsuarios() {
 
-            const resposta = await fetch(`${API}/usuarios`);
+            campoUsuario.innerHTML = "";
+
+            // OPERADOR: UTILIZA A PRÓPRIA CONTA
+
+            if (usuarioTipo === "operador") {
+
+                if (!usuarioId) {
+
+                    throw new Error(
+                        "Não foi possível identificar o usuário conectado. Faça login novamente."
+                    );
+
+                }
+
+                const opcao = document.createElement("option");
+
+                opcao.value = usuarioId;
+
+                opcao.textContent = usuarioNome || "Usuário conectado";
+
+                opcao.selected = true;
+
+                campoUsuario.appendChild(opcao);
+
+                campoUsuario.value = usuarioId;
+
+                campoUsuario.disabled = true;
+
+                return;
+
+            }
+
+
+            // ADMINISTRADOR E SUPERVISOR: PODEM SELECIONAR USUÁRIOS
+
+            campoUsuario.disabled = false;
+
+            const resposta = await fetch(`${API}/usuarios`, {
+                headers: obterCabecalhos()
+            });
+
             const usuarios = await verificarResposta(resposta);
 
-            campoUsuario.innerHTML = "";
+            if (!Array.isArray(usuarios)) {
+
+                throw new Error("A resposta de usuários está inválida.");
+
+            }
 
             const inicial = document.createElement("option");
 
@@ -376,7 +509,9 @@
                 opcao.textContent = usuario.nome;
 
                 campoUsuario.appendChild(opcao);
+
             });
+
         }
 
 
@@ -386,8 +521,17 @@
 
         async function carregarFerramentas() {
 
-            const resposta = await fetch(`${API}/ferramentas`);
+            const resposta = await fetch(`${API}/ferramentas`, {
+                headers: obterCabecalhos()
+            });
+
             const ferramentas = await verificarResposta(resposta);
+
+            if (!Array.isArray(ferramentas)) {
+
+                throw new Error("A resposta de ferramentas está inválida.");
+
+            }
 
             campoFerramenta.innerHTML = "";
 
@@ -400,7 +544,7 @@
 
             ferramentas.forEach(ferramenta => {
 
-                if (ferramenta.quantidade_disponivel <= 0) return;
+                if (Number(ferramenta.quantidade_disponivel) <= 0) return;
 
                 const opcao = document.createElement("option");
 
@@ -412,7 +556,9 @@
                 opcao.dataset.estoque = ferramenta.quantidade_disponivel;
 
                 campoFerramenta.appendChild(opcao);
+
             });
+
         }
 
 
@@ -420,7 +566,7 @@
         // MOSTRAR ESTOQUE E LIMITE DISPONÍVEL
         // ==========================================
 
-        campoFerramenta.addEventListener("change", function() {
+        campoFerramenta.addEventListener("change", function () {
 
             const opcao = campoFerramenta.selectedOptions[0];
 
@@ -431,9 +577,11 @@
                 campoQuantidade.max = obterLimiteFerramentas();
 
                 return;
+
             }
 
             const estoque = Number(opcao.dataset.estoque);
+
             const limite = obterLimiteFerramentas();
 
             const quantidadeMaxima = Math.min(estoque, limite);
@@ -442,7 +590,9 @@
                 `Estoque disponível: ${estoque}. Limite por locação: ${limite}.`;
 
             campoQuantidade.max = quantidadeMaxima;
+
             campoQuantidade.value = 1;
+
         });
 
 
@@ -453,9 +603,11 @@
         function validarLocacao() {
 
             const prazoMaximo = obterPrazoMaximo();
+
             const limiteFerramentas = obterLimiteFerramentas();
 
             const hoje = new Date();
+
             hoje.setHours(0, 0, 0, 0);
 
             const dataEscolhida = new Date(
@@ -468,6 +620,37 @@
                 dataLimite.getDate() + prazoMaximo
             );
 
+
+            // VALIDAR USUÁRIO
+
+            if (!campoUsuario.value) {
+
+                mostrarMensagem(
+                    "Selecione um usuário responsável.",
+                    true
+                );
+
+                return false;
+
+            }
+
+
+            // VALIDAR FERRAMENTA
+
+            const opcao = campoFerramenta.selectedOptions[0];
+
+            if (!opcao || !opcao.value) {
+
+                mostrarMensagem(
+                    "Selecione uma ferramenta.",
+                    true
+                );
+
+                return false;
+
+            }
+
+
             // VALIDAR DATA
 
             if (!campoPrevisao.value) {
@@ -478,6 +661,7 @@
                 );
 
                 return false;
+
             }
 
             if (
@@ -491,6 +675,7 @@
                 );
 
                 return false;
+
             }
 
             if (dataEscolhida > dataLimite) {
@@ -501,6 +686,7 @@
                 );
 
                 return false;
+
             }
 
 
@@ -519,6 +705,7 @@
                 );
 
                 return false;
+
             }
 
             if (quantidade > limiteFerramentas) {
@@ -529,18 +716,7 @@
                 );
 
                 return false;
-            }
 
-            const opcao = campoFerramenta.selectedOptions[0];
-
-            if (!opcao || !opcao.value) {
-
-                mostrarMensagem(
-                    "Selecione uma ferramenta.",
-                    true
-                );
-
-                return false;
             }
 
             const estoque = Number(opcao.dataset.estoque);
@@ -553,9 +729,11 @@
                 );
 
                 return false;
+
             }
 
             return true;
+
         }
 
 
@@ -563,7 +741,7 @@
         // CADASTRAR LOCAÇÃO
         // ==========================================
 
-        formulario.addEventListener("submit", async function(evento) {
+        formulario.addEventListener("submit", async function (evento) {
 
             evento.preventDefault();
 
@@ -582,6 +760,7 @@
                 previsao_devolucao: campoPrevisao.value,
 
                 observacoes: campoObservacoes.value.trim() || null
+
             };
 
             try {
@@ -591,10 +770,12 @@
                     method: "POST",
 
                     headers: {
-                        "Content-Type": "application/json"
+                        "Content-Type": "application/json",
+                        ...obterCabecalhos()
                     },
 
                     body: JSON.stringify(dados)
+
                 });
 
                 await verificarResposta(resposta);
@@ -603,12 +784,22 @@
 
                 formulario.reset();
 
+                // RESTAURAR USUÁRIO DO OPERADOR APÓS LIMPAR
+
+                if (usuarioTipo === "operador") {
+
+                    campoUsuario.value = usuarioId;
+
+                }
+
                 estoqueDisponivel.textContent = "";
 
                 aplicarPrazoMaximo();
+
                 aplicarLimiteFerramentas();
 
                 await carregarFerramentas();
+
                 await carregarLocacoes();
 
             } catch (erro) {
@@ -617,7 +808,9 @@
                     "Erro: " + erro.message,
                     true
                 );
+
             }
+
         });
 
 
@@ -625,16 +818,24 @@
         // LIMPAR FORMULÁRIO
         // ==========================================
 
-        formulario.addEventListener("reset", function() {
+        formulario.addEventListener("reset", function () {
 
             estoqueDisponivel.textContent = "";
 
             setTimeout(() => {
 
                 aplicarPrazoMaximo();
+
                 aplicarLimiteFerramentas();
 
+                if (usuarioTipo === "operador") {
+
+                    campoUsuario.value = usuarioId;
+
+                }
+
             }, 0);
+
         });
 
 
@@ -651,16 +852,26 @@
                 );
 
                 const resposta = await fetch(
-                    `${API}/locacoes?busca=${busca}`
+                    `${API}/locacoes?busca=${busca}`,
+                    {
+                        headers: obterCabecalhos()
+                    }
                 );
 
                 const locacoes = await verificarResposta(resposta);
+
+                if (!Array.isArray(locacoes)) {
+
+                    throw new Error("A resposta de locações está inválida.");
+
+                }
 
                 listaLocacoes.innerHTML = "";
 
                 if (locacoes.length === 0) {
 
                     const linha = document.createElement("tr");
+
                     const coluna = document.createElement("td");
 
                     coluna.colSpan = 9;
@@ -669,7 +880,9 @@
                         "Nenhuma locação encontrada.";
 
                     linha.appendChild(coluna);
+
                     listaLocacoes.appendChild(linha);
+
                 }
 
                 locacoes.forEach(locacao => {
@@ -677,8 +890,11 @@
                     const linha = document.createElement("tr");
 
                     adicionarColuna(linha, locacao.id);
+
                     adicionarColuna(linha, locacao.usuario_nome);
+
                     adicionarColuna(linha, locacao.ferramenta_nome);
+
                     adicionarColuna(linha, locacao.quantidade);
 
                     adicionarColuna(
@@ -704,8 +920,11 @@
                     const status = {
 
                         ativa: "Ativa",
+
                         atrasada: "Atrasada",
+
                         concluida: "Concluída"
+
                     };
 
                     const colunaStatus = document.createElement("td");
@@ -736,6 +955,7 @@
                             document.createElement("button");
 
                         botaoDevolver.type = "button";
+
                         botaoDevolver.textContent = "Devolver";
 
                         botaoDevolver.addEventListener("click", () => {
@@ -749,11 +969,13 @@
                     } else {
 
                         colunaAcoes.textContent = "Finalizada";
+
                     }
 
                     linha.appendChild(colunaAcoes);
 
                     listaLocacoes.appendChild(linha);
+
                 });
 
                 document.getElementById("totalRegistros").textContent =
@@ -767,7 +989,9 @@
                     "Erro ao carregar locações: " + erro.message,
                     true
                 );
+
             }
+
         }
 
 
@@ -782,6 +1006,7 @@
             coluna.textContent = valor ?? "";
 
             linha.appendChild(coluna);
+
         }
 
 
@@ -800,6 +1025,7 @@
             if (partes.length !== 3) return data;
 
             return `${partes[2]}/${partes[1]}/${partes[0]}`;
+
         }
 
 
@@ -820,7 +1046,9 @@
                 const resposta = await fetch(
                     `${API}/locacoes/${id}/devolver`,
                     {
-                        method: "POST"
+                        method: "POST",
+
+                        headers: obterCabecalhos()
                     }
                 );
 
@@ -831,6 +1059,7 @@
                 );
 
                 await carregarLocacoes();
+
                 await carregarFerramentas();
 
             } catch (erro) {
@@ -839,7 +1068,9 @@
                     "Erro ao registrar devolução: " + erro.message,
                     true
                 );
+
             }
+
         }
 
 
@@ -852,14 +1083,16 @@
             carregarLocacoes
         );
 
-        campoBusca.addEventListener("keydown", function(evento) {
+        campoBusca.addEventListener("keydown", function (evento) {
 
             if (evento.key === "Enter") {
 
                 evento.preventDefault();
 
                 carregarLocacoes();
+
             }
+
         });
 
 
@@ -868,6 +1101,10 @@
         // ==========================================
 
         async function iniciarPagina() {
+
+            if (!token || !usuarioTipo) {
+                return;
+            }
 
             try {
 
@@ -883,7 +1120,9 @@
                     "Erro ao iniciar a página: " + erro.message,
                     true
                 );
+
             }
+
         }
 
         iniciarPagina();

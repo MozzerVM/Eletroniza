@@ -5,470 +5,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <link rel="stylesheet" href="../css/devolucao.css">
-     <link rel="stylesheet" href="../css/tema.css">
+    <link rel="stylesheet" href="../css/tema.css">
+
     <title>EletroNiza - Devolução de Ferramentas</title>
 </head>
 
 <body>
 
+    <!-- APLICAR TEMA SALVO -->
     <script>
-    (function () {
-        try {
-            const configuracoes = JSON.parse(
-                localStorage.getItem("eletroNizaConfiguracoes") || "{}"
-            );
-
-            const tema = configuracoes.tema || "roxo";
-
-            if (tema === "escuro" || tema === "claro") {
-                document.body.setAttribute("data-tema", tema);
-            }
-        } catch (erro) {
-            console.error("Erro ao carregar tema:", erro);
-        }
-    })();
-</script>
-
-    <aside>
-        <h1>EletroNiza</h1>
-        <p>Gestão Inteligente de Laboratórios e Oficinas</p>
-
-        <nav>
-            <ul>
-                <li><a href="painelinicio.html">Painel Inicial</a></li>
-                <li><a href="cadastroDeArmario.html">Armários</a></li>
-                <li><a href="cadastroDeFerramenta.html">Ferramentas</a></li>
-                <li><a href="locacao.html">Locação</a></li>
-                <li><a href="devolução de ferramentas.html" class="ativo">Devolução</a></li>
-                <li><a href="historicoDeMovimento.html">Histórico</a></li>
-                <li><a href="relatorios.html">Relatórios</a></li>
-                <li><a href="gerenciamentoDeUsuario.html">Usuários</a></li>
-                <li><a href="configuracoes.html">Configurações</a></li>
-            </ul>
-        </nav>
-    </aside>
-
-    <main>
-
-        <header>
-            <div>
-                <p>Olá, Victor!</p>
-            </div>
-
-            <div>
-                <a href="#">Sair</a>
-            </div>
-        </header>
-
-        <section class="titulo-pagina">
-            <h1>Devolução de Ferramentas</h1>
-            <p>Registre e acompanhe a devolução das ferramentas emprestadas.</p>
-        </section>
-
-        <section class="formulario-devolucao">
-
-            <h2>Registrar Devolução</h2>
-
-            <form id="form-devolucao">
-
-                <div class="campo">
-                    <label for="codigo">Código da Locação *</label>
-
-                    <input
-                        type="number"
-                        id="codigo"
-                        placeholder="Digite o ID da locação"
-                        min="1"
-                        required
-                    >
-                </div>
-
-                <div class="campo">
-                    <label for="usuario">Usuário Responsável</label>
-
-                    <input
-                        type="text"
-                        id="usuario"
-                        placeholder="Preenchido automaticamente"
-                        readonly
-                    >
-                </div>
-
-                <div class="campo">
-                    <label for="ferramenta">Ferramenta</label>
-
-                    <input
-                        type="text"
-                        id="ferramenta"
-                        placeholder="Preenchido automaticamente"
-                        readonly
-                    >
-                </div>
-
-                <div class="campo">
-                    <label for="quantidade">Quantidade</label>
-
-                    <input
-                        type="number"
-                        id="quantidade"
-                        readonly
-                    >
-                </div>
-
-                <div class="campo">
-                    <label for="previsao">Previsão de Devolução</label>
-
-                    <input
-                        type="text"
-                        id="previsao"
-                        readonly
-                    >
-                </div>
-
-                <div class="campo campo-completo">
-                    <label for="observacoes">Observações</label>
-
-                    <textarea
-                        id="observacoes"
-                        placeholder="Observações sobre a devolução..."
-                    ></textarea>
-                </div>
-
-                <div class="botoes-formulario campo-completo">
-                    <button type="submit" id="botao-devolver">
-                        Confirmar Devolução
-                    </button>
-                </div>
-
-                <p id="mensagem" class="mensagem campo-completo"></p>
-
-            </form>
-
-        </section>
-
-        <section class="tabelas-devolucao">
-
-            <article class="card-tabela">
-
-                <h2>Devoluções Pendentes</h2>
-
-                <div class="tabela-responsiva">
-
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Código</th>
-                                <th>Usuário</th>
-                                <th>Ferramenta</th>
-                                <th>Quantidade</th>
-                                <th>Data</th>
-                                <th>Previsão</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="tabela-pendentes">
-                            <tr>
-                                <td colspan="7">Carregando locações...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                </div>
-
-            </article>
-
-            <article class="card-tabela">
-
-                <h2>Últimas Devoluções</h2>
-
-                <div class="tabela-responsiva">
-
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Código</th>
-                                <th>Usuário</th>
-                                <th>Ferramenta</th>
-                                <th>Quantidade</th>
-                                <th>Data da Devolução</th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="tabela-devolvidas">
-                            <tr>
-                                <td colspan="5">Carregando histórico...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                </div>
-
-            </article>
-
-        </section>
-
-    </main>
-
-    <script>
-
-        const API_URL = "http://127.0.0.1:8000";
-
-        let locacoes = [];
-
-        const codigo = document.getElementById("codigo");
-        const usuario = document.getElementById("usuario");
-        const ferramenta = document.getElementById("ferramenta");
-        const quantidade = document.getElementById("quantidade");
-        const previsao = document.getElementById("previsao");
-        const mensagem = document.getElementById("mensagem");
-        const formulario = document.getElementById("form-devolucao");
-
-        function escaparHTML(valor) {
-            return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#039;"
-            })[caractere]);
-        }
-
-        function formatarData(valor) {
-            if (!valor) return "-";
-
-            const data = new Date(valor);
-
-            if (isNaN(data.getTime())) {
-                return String(valor);
-            }
-
-            return data.toLocaleDateString("pt-BR");
-        }
-
-        function limparFormulario() {
-            usuario.value = "";
-            ferramenta.value = "";
-            quantidade.value = "";
-            previsao.value = "";
-        }
-
-        function mostrarMensagem(texto, tipo) {
-            mensagem.textContent = texto;
-            mensagem.className = "mensagem campo-completo " + tipo;
-        }
-
-        async function carregarLocacoes() {
-
+        (function () {
             try {
-
-                const resposta = await fetch(`${API_URL}/locacoes`);
-
-                if (!resposta.ok) {
-                    throw new Error("Não foi possível buscar as locações.");
-                }
-
-                locacoes = await resposta.json();
-
-                carregarPendentes();
-                carregarDevolvidas();
-
-            } catch (erro) {
-
-                document.getElementById("tabela-pendentes").innerHTML =
-                    `<tr><td colspan="7">Erro ao carregar locações.</td></tr>`;
-
-                document.getElementById("tabela-devolvidas").innerHTML =
-                    `<tr><td colspan="5">Erro ao carregar histórico.</td></tr>`;
-
-                console.error(erro);
-
-            }
-
-        }
-
-        function carregarPendentes() {
-
-            const tabela = document.getElementById("tabela-pendentes");
-
-            const pendentes = locacoes.filter(locacao =>
-                locacao.status === "ativa" ||
-                locacao.status === "atrasada"
-            );
-
-            if (pendentes.length === 0) {
-
-                tabela.innerHTML = `
-                    <tr>
-                        <td colspan="7">Nenhuma devolução pendente.</td>
-                    </tr>
-                `;
-
-                return;
-            }
-
-            tabela.innerHTML = pendentes.map(locacao => `
-
-                <tr>
-                    <td>${escaparHTML(locacao.id)}</td>
-                    <td>${escaparHTML(locacao.usuario_nome)}</td>
-                    <td>${escaparHTML(locacao.ferramenta_nome)}</td>
-                    <td>${escaparHTML(locacao.quantidade)}</td>
-                    <td>${formatarData(locacao.data_locacao)}</td>
-                    <td>${formatarData(locacao.previsao_devolucao)}</td>
-                    <td>
-                        <span class="status ${locacao.status}">
-                            ${locacao.status === "atrasada" ? "Atrasada" : "Ativa"}
-                        </span>
-                    </td>
-                </tr>
-
-            `).join("");
-
-        }
-
-        function carregarDevolvidas() {
-
-            const tabela = document.getElementById("tabela-devolvidas");
-
-            const devolvidas = locacoes.filter(locacao =>
-                locacao.status === "concluida"
-            );
-
-            if (devolvidas.length === 0) {
-
-                tabela.innerHTML = `
-                    <tr>
-                        <td colspan="5">Nenhuma devolução registrada.</td>
-                    </tr>
-                `;
-
-                return;
-            }
-
-            tabela.innerHTML = devolvidas.slice(0, 10).map(locacao => `
-
-                <tr>
-                    <td>${escaparHTML(locacao.id)}</td>
-                    <td>${escaparHTML(locacao.usuario_nome)}</td>
-                    <td>${escaparHTML(locacao.ferramenta_nome)}</td>
-                    <td>${escaparHTML(locacao.quantidade)}</td>
-                    <td>${formatarData(locacao.data_devolucao)}</td>
-                </tr>
-
-            `).join("");
-
-        }
-
-        codigo.addEventListener("input", function() {
-
-            const id = Number(codigo.value);
-
-            const locacao = locacoes.find(item =>
-                Number(item.id) === id
-            );
-
-            if (!locacao) {
-                limparFormulario();
-                return;
-            }
-
-            usuario.value = locacao.usuario_nome;
-            ferramenta.value = locacao.ferramenta_nome;
-            quantidade.value = locacao.quantidade;
-            previsao.value = formatarData(locacao.previsao_devolucao);
-
-        });
-
-        formulario.addEventListener("submit", async function(evento) {
-
-            evento.preventDefault();
-
-            const id = Number(codigo.value);
-
-            const locacao = locacoes.find(item =>
-                Number(item.id) === id
-            );
-
-            if (!locacao) {
-                mostrarMensagem("Locação não encontrada.", "erro");
-                return;
-            }
-
-            if (locacao.status === "concluida") {
-                mostrarMensagem("Esta locação já foi devolvida.", "erro");
-                return;
-            }
-
-            const confirmar = confirm(
-                `Confirmar a devolução da ferramenta ${locacao.ferramenta_nome}?`
-            );
-
-            if (!confirmar) return;
-
-            const botao = document.getElementById("botao-devolver");
-
-            botao.disabled = true;
-            botao.textContent = "Registrando...";
-
-            try {
-
-                const resposta = await fetch(
-                    `${API_URL}/locacoes/${id}/devolver`,
-                    {
-                        method: "POST"
-                    }
+                const configuracoes = JSON.parse(
+                    localStorage.getItem("eletroNizaConfiguracoes") || "{}"
                 );
 
-                const dados = await resposta.json();
+                const tema = configuracoes.tema || "roxo";
 
-                if (!resposta.ok) {
-                    throw new Error(dados.detail || "Erro ao registrar devolução.");
+                if (tema === "escuro" || tema === "claro") {
+                    document.body.setAttribute("data-tema", tema);
                 }
-
-                mostrarMensagem(
-                    "Devolução registrada com sucesso!",
-                    "sucesso"
-                );
-
-                formulario.reset();
-                limparFormulario();
-
-                await carregarLocacoes();
-
             } catch (erro) {
-
-                mostrarMensagem(erro.message, "erro");
-
-            } finally {
-
-                botao.disabled = false;
-                botao.textContent = "Confirmar Devolução";
-
+                console.error("Erro ao carregar tema:", erro);
             }
-
-        });
-
-        carregarLocacoes();
-
+        })();
     </script>
 
-</body>
-</html>
-
-<!DOCTYPE html>
-<html lang="pt-BR">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../css/devolucao.css">
-    <title>EletroNiza - Devolução de Ferramentas</title>
-</head>
-
-<body>
-
+    <!-- MENU LATERAL -->
     <aside>
         <h1>EletroNiza</h1>
         <p>Gestão Inteligente de Laboratórios e Oficinas</p>
@@ -488,15 +53,16 @@
         </nav>
     </aside>
 
+    <!-- CONTEÚDO PRINCIPAL -->
     <main>
 
         <header>
             <div>
-                <p>Olá, Victor!</p>
+                <p id="saudacao">Olá!</p>
             </div>
 
             <div>
-                <a href="#">Sair</a>
+                <a href="#" id="btnSair">Sair</a>
             </div>
         </header>
 
@@ -505,6 +71,7 @@
             <p>Registre e acompanhe a devolução das ferramentas emprestadas.</p>
         </section>
 
+        <!-- FORMULÁRIO DE DEVOLUÇÃO -->
         <section class="formulario-devolucao">
 
             <h2>Registrar Devolução</h2>
@@ -586,6 +153,7 @@
 
         </section>
 
+        <!-- TABELAS -->
         <section class="tabelas-devolucao">
 
             <article class="card-tabela">
@@ -652,9 +220,20 @@
 
     <script>
 
+        // ==========================================
+        // CONFIGURAÇÕES INICIAIS
+        // ==========================================
+
         const API_URL = "http://127.0.0.1:8000";
 
         let locacoes = [];
+
+        const token =
+            sessionStorage.getItem("token") ||
+            localStorage.getItem("token");
+
+        const usuarioTipo = sessionStorage.getItem("usuarioTipo");
+        const usuarioNome = sessionStorage.getItem("usuarioNome");
 
         const codigo = document.getElementById("codigo");
         const usuario = document.getElementById("usuario");
@@ -664,53 +243,198 @@
         const mensagem = document.getElementById("mensagem");
         const formulario = document.getElementById("form-devolucao");
 
+
+        // ==========================================
+        // VERIFICAR LOGIN E PERMISSÃO
+        // ==========================================
+
+        if (
+            !token ||
+            !["administrador", "supervisor", "operador"].includes(usuarioTipo)
+        ) {
+
+            alert("Faça login para acessar as devoluções.");
+
+            window.location.href = "inicio.html";
+
+        }
+
+
+        // ==========================================
+        // SAUDAÇÃO
+        // ==========================================
+
+        document.getElementById("saudacao").textContent =
+            `Olá, ${usuarioNome || "Usuário"}!`;
+
+
+        // ==========================================
+        // SAIR DO SISTEMA
+        // ==========================================
+
+        document.getElementById("btnSair").addEventListener("click", function (evento) {
+
+            evento.preventDefault();
+
+            sessionStorage.clear();
+            localStorage.removeItem("token");
+
+            window.location.href = "inicio.html";
+
+        });
+
+
+        // ==========================================
+        // CABEÇALHOS DA API
+        // ==========================================
+
+        function obterCabecalhos() {
+
+            return {
+                "Authorization": `Bearer ${token}`
+            };
+
+        }
+
+
+        // ==========================================
+        // VERIFICAR RESPOSTA DA API
+        // ==========================================
+
+        async function verificarResposta(resposta) {
+
+            if (!resposta.ok) {
+
+                let detalhe = "Ocorreu um erro na operação.";
+
+                try {
+
+                    const dados = await resposta.json();
+
+                    detalhe = dados.detail || detalhe;
+
+                } catch (erro) {}
+
+                if (
+                    resposta.status === 401 ||
+                    resposta.status === 403
+                ) {
+
+                    sessionStorage.clear();
+                    localStorage.removeItem("token");
+
+                    alert("Sua sessão expirou ou você não tem permissão.");
+
+                    window.location.href = "inicio.html";
+
+                }
+
+                throw new Error(detalhe);
+
+            }
+
+            if (resposta.status === 204) {
+                return null;
+            }
+
+            return await resposta.json();
+
+        }
+
+
+        // ==========================================
+        // ESCAPAR HTML
+        // ==========================================
+
         function escaparHTML(valor) {
+
             return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+
                 "&": "&amp;",
                 "<": "&lt;",
                 ">": "&gt;",
                 '"': "&quot;",
                 "'": "&#039;"
+
             })[caractere]);
+
         }
 
+
+        // ==========================================
+        // FORMATAR DATA
+        // ==========================================
+
         function formatarData(valor) {
+
             if (!valor) return "-";
 
-            const data = new Date(valor);
+            const apenasData = String(valor).substring(0, 10);
 
-            if (isNaN(data.getTime())) {
+            const partes = apenasData.split("-");
+
+            if (partes.length !== 3) {
                 return String(valor);
             }
 
-            return data.toLocaleDateString("pt-BR");
+            return `${partes[2]}/${partes[1]}/${partes[0]}`;
+
         }
 
+
+        // ==========================================
+        // LIMPAR FORMULÁRIO
+        // ==========================================
+
         function limparFormulario() {
+
             usuario.value = "";
             ferramenta.value = "";
             quantidade.value = "";
             previsao.value = "";
+
         }
 
+
+        // ==========================================
+        // MOSTRAR MENSAGEM
+        // ==========================================
+
         function mostrarMensagem(texto, tipo) {
+
             mensagem.textContent = texto;
-            mensagem.className = "mensagem campo-completo " + tipo;
+
+            mensagem.className =
+                "mensagem campo-completo " + tipo;
+
         }
+
+
+        // ==========================================
+        // CARREGAR LOCAÇÕES
+        // ==========================================
 
         async function carregarLocacoes() {
 
             try {
 
-                const resposta = await fetch(`${API_URL}/locacoes`);
+                const resposta = await fetch(
+                    `${API_URL}/locacoes`,
+                    {
+                        headers: obterCabecalhos()
+                    }
+                );
 
-                if (!resposta.ok) {
-                    throw new Error("Não foi possível buscar as locações.");
+                locacoes = await verificarResposta(resposta);
+
+                if (!Array.isArray(locacoes)) {
+
+                    throw new Error("A resposta de locações está inválida.");
+
                 }
 
-                locacoes = await resposta.json();
-
                 carregarPendentes();
+
                 carregarDevolvidas();
 
             } catch (erro) {
@@ -727,13 +451,20 @@
 
         }
 
+
+        // ==========================================
+        // CARREGAR DEVOLUÇÕES PENDENTES
+        // ==========================================
+
         function carregarPendentes() {
 
             const tabela = document.getElementById("tabela-pendentes");
 
             const pendentes = locacoes.filter(locacao =>
+
                 locacao.status === "ativa" ||
                 locacao.status === "atrasada"
+
             );
 
             if (pendentes.length === 0) {
@@ -745,6 +476,7 @@
                 `;
 
                 return;
+
             }
 
             tabela.innerHTML = pendentes.map(locacao => `
@@ -757,7 +489,7 @@
                     <td>${formatarData(locacao.data_locacao)}</td>
                     <td>${formatarData(locacao.previsao_devolucao)}</td>
                     <td>
-                        <span class="status ${locacao.status}">
+                        <span class="status ${escaparHTML(locacao.status)}">
                             ${locacao.status === "atrasada" ? "Atrasada" : "Ativa"}
                         </span>
                     </td>
@@ -766,6 +498,11 @@
             `).join("");
 
         }
+
+
+        // ==========================================
+        // CARREGAR DEVOLUÇÕES CONCLUÍDAS
+        // ==========================================
 
         function carregarDevolvidas() {
 
@@ -784,6 +521,7 @@
                 `;
 
                 return;
+
             }
 
             tabela.innerHTML = devolvidas.slice(0, 10).map(locacao => `
@@ -800,7 +538,12 @@
 
         }
 
-        codigo.addEventListener("input", function() {
+
+        // ==========================================
+        // BUSCAR LOCAÇÃO PELO CÓDIGO
+        // ==========================================
+
+        codigo.addEventListener("input", function () {
 
             const id = Number(codigo.value);
 
@@ -809,18 +552,30 @@
             );
 
             if (!locacao) {
+
                 limparFormulario();
+
                 return;
+
             }
 
-            usuario.value = locacao.usuario_nome;
-            ferramenta.value = locacao.ferramenta_nome;
-            quantidade.value = locacao.quantidade;
-            previsao.value = formatarData(locacao.previsao_devolucao);
+            usuario.value = locacao.usuario_nome || "";
+
+            ferramenta.value = locacao.ferramenta_nome || "";
+
+            quantidade.value = locacao.quantidade ?? "";
+
+            previsao.value =
+                formatarData(locacao.previsao_devolucao);
 
         });
 
-        formulario.addEventListener("submit", async function(evento) {
+
+        // ==========================================
+        // REGISTRAR DEVOLUÇÃO
+        // ==========================================
+
+        formulario.addEventListener("submit", async function (evento) {
 
             evento.preventDefault();
 
@@ -831,13 +586,25 @@
             );
 
             if (!locacao) {
-                mostrarMensagem("Locação não encontrada.", "erro");
+
+                mostrarMensagem(
+                    "Locação não encontrada.",
+                    "erro"
+                );
+
                 return;
+
             }
 
             if (locacao.status === "concluida") {
-                mostrarMensagem("Esta locação já foi devolvida.", "erro");
+
+                mostrarMensagem(
+                    "Esta locação já foi devolvida.",
+                    "erro"
+                );
+
                 return;
+
             }
 
             const confirmar = confirm(
@@ -849,6 +616,7 @@
             const botao = document.getElementById("botao-devolver");
 
             botao.disabled = true;
+
             botao.textContent = "Registrando...";
 
             try {
@@ -856,15 +624,13 @@
                 const resposta = await fetch(
                     `${API_URL}/locacoes/${id}/devolver`,
                     {
-                        method: "POST"
+                        method: "POST",
+
+                        headers: obterCabecalhos()
                     }
                 );
 
-                const dados = await resposta.json();
-
-                if (!resposta.ok) {
-                    throw new Error(dados.detail || "Erro ao registrar devolução.");
-                }
+                await verificarResposta(resposta);
 
                 mostrarMensagem(
                     "Devolução registrada com sucesso!",
@@ -872,24 +638,44 @@
                 );
 
                 formulario.reset();
+
                 limparFormulario();
 
                 await carregarLocacoes();
 
             } catch (erro) {
 
-                mostrarMensagem(erro.message, "erro");
+                mostrarMensagem(
+                    erro.message,
+                    "erro"
+                );
 
             } finally {
 
                 botao.disabled = false;
+
                 botao.textContent = "Confirmar Devolução";
 
             }
 
         });
 
-        carregarLocacoes();
+
+        // ==========================================
+        // INICIAR PÁGINA
+        // ==========================================
+
+        async function iniciarPagina() {
+
+            if (!token || !usuarioTipo) {
+                return;
+            }
+
+            await carregarLocacoes();
+
+        }
+
+        iniciarPagina();
 
     </script>
 
